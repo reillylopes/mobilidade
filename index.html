@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D1421" />
+
+  <!-- Meta tags Apple PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mobilidade" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <link rel="manifest" href="manifest.json" />
+  <title>Mobilidade Articular</title>
+  <style>
+    :root {
+      --bg: #0D1421;
+      --surface: #151F30;
+      --surface-done: #122926;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #E3B552;
+      --gold-dim: rgba(227, 181, 82, 0.14);
+      --green: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --blue: #38BDF8;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --red: #F87171;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .container { max-width: 460px; margin: 0 auto; }
+
+    /* Barra de Status Offline/Online */
+    .sync-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; margin-bottom: 12px; font-size: 0.72rem;
+    }
+    .status-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px;
+      background: var(--green);
+    }
+    .status-dot.off { background: var(--red); }
+    .sync-btn {
+      background: none; border: 1px solid var(--border); color: var(--gold);
+      border-radius: 6px; padding: 3px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Topo */
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .app-title { font-size: 1.12rem; font-weight: 800; letter-spacing: 0.04em; margin: 2px 0 0; }
+    .streak-box { text-align: right; }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--gold-dim); border: 1px solid rgba(227, 181, 82, 0.45);
+      color: var(--gold); font-size: 0.72rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 99px;
+    }
+    .record-txt { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+    /* Semana */
+    .week-strip {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 6px; margin-bottom: 12px; text-align: center;
+    }
+    .w-day { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .w-circle {
+      width: 22px; height: 22px; margin: 6px auto 0; border-radius: 50%;
+      background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; color: transparent;
+    }
+    .w-day.done .w-circle { background: var(--green); color: #062112; font-weight: 900; }
+    .w-today-lbl { font-size: 0.72rem; color: var(--text); font-weight: 700; margin-top: 6px; }
+
+    /* Ações Rápidas */
+    .quick-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .soft-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); font-size: 0.75rem; font-weight: 700;
+      padding: 6px 10px; border-radius: 99px; cursor: pointer;
+    }
+    .soft-toggle.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .link-btn { background: none; border: none; color: var(--gold); font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 0; }
+
+    .soft-banner {
+      background: var(--blue-soft); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #BAE6FD; font-size: 0.76rem; line-height: 1.35;
+      padding: 9px 12px; border-radius: 10px; margin-bottom: 10px;
+    }
+
+    /* Fichas ABCD */
+    .ficha-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; }
+    .ficha-tabs::-webkit-scrollbar { display: none; }
+    .f-btn {
+      flex: 1; min-width: fit-content; background: var(--surface);
+      border: 1px solid var(--border); color: var(--muted);
+      padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+    .f-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+    .ficha-sub { font-size: 0.8rem; color: var(--muted); margin: 4px 2px 10px; }
+    .ficha-sub strong { color: var(--text); }
+
+    .prog-track { height: 5px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .prog-fill { height: 100%; width: 0%; background: var(--gold); border-radius: 99px; transition: width 0.25s ease; }
+    .prog-label { font-size: 0.78rem; color: var(--text); font-weight: 600; margin-bottom: 12px; }
+
+    /* Cards */
+    .ex-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px; transition: 0.2s;
+    }
+    .ex-card.done { background: var(--surface-done); border-color: rgba(34, 197, 94, 0.35); }
+    .ex-grid { display: grid; grid-template-columns: 1fr 112px; gap: 10px; align-items: center; }
+    .ex-name { font-size: 0.96rem; font-weight: 700; margin: 0 0 4px; line-height: 1.25; }
+    .ex-meta { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 8px; }
+    .ex-desc { font-size: 0.78rem; color: #CBD5E1; line-height: 1.35; margin: 6px 0 6px; }
+    .ex-soft-tip {
+      font-size: 0.74rem; color: #7DD3FC; background: rgba(56, 189, 248, 0.09);
+      border-left: 2px solid var(--blue); padding: 5px 8px; border-radius: 4px; margin: 4px 0 6px;
+    }
+
+    .thumb-box {
+      position: relative; width: 112px; height: 68px; border-radius: 10px;
+      overflow: hidden; background: #000; cursor: pointer; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; }
+    .play-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.28); }
+    .play-tri {
+      width: 26px; height: 26px; border-radius: 50%; background: rgba(15,23,42,0.82);
+      border: 1px solid rgba(255,255,255,0.7); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 0.72rem; padding-left: 2px;
+    }
+    .video-embed { margin-top: 10px; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; display: none; }
+    .video-embed.open { display: block; }
+    .video-embed iframe { width: 100%; height: 100%; border: 0; }
+
+    .ex-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+    .badge-feito {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--green-soft); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 5px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-marcar {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text); padding: 6px 10px; border-radius: 8px;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-marcar span.chk {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 4px;
+      background: var(--green); color: #052011; font-weight: 900; font-size: 0.7rem;
+    }
+    .btn-timer {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text); padding: 6px 10px; border-radius: 8px;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+
+    .rest-row { text-align: center; margin: 14px 0 6px; }
+    .rest-btn {
+      background: transparent; border: 1px dashed rgba(148, 163, 184, 0.35);
+      color: var(--muted); font-size: 0.76rem; font-weight: 600;
+      padding: 8px 14px; border-radius: 10px; cursor: pointer;
+    }
+
+    /* Rodapé fixo */
+    .footer-cta {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 72%, rgba(13,20,33,0));
+    }
+    .cta-inner { max-width: 460px; margin: 0 auto; }
+    .finish-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: var(--gold); color: #0D1421; font-size: 0.94rem; font-weight: 800;
+      letter-spacing: 0.02em; cursor: pointer; box-shadow: 0 6px 20px rgba(227, 181, 82, 0.25);
+    }
+    .finish-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 460px; background: var(--surface);
+      border: 1px solid rgba(227, 181, 82, 0.35); border-radius: 18px; padding: 18px 16px;
+    }
+    .modal-title { font-size: 1rem; font-weight: 800; margin: 0 0 4px; }
+    .modal-sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 14px; }
+    .scale-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+    .scale-btn {
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 12px 4px;
+      font-size: 1.05rem; font-weight: 800; cursor: pointer;
+    }
+    .scale-btn.sel { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .scale-legend { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+    .btn-cancel {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 10px; padding: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+    }
+    .hist-badge { background: var(--gold-dim); color: var(--gold); font-weight: 800; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; }
+    .hist-badge.rest { background: var(--blue-soft); color: var(--blue); }
+    .hidden { display: none !important; }
+    .loader { text-align: center; padding: 60px 10px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Barra de Sincronização Offline-First -->
+    <div class="sync-bar">
+      <div>
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Online</span>
+        <span id="pendingText" style="color:var(--gold); margin-left:6px;"></span>
+      </div>
+      <button class="sync-btn" onclick="sincronizarTudo(true)">↻ Sincronizar</button>
+    </div>
+
+    <div id="loader" class="loader">Carregando seu treino...</div>
+
+    <div id="app" class="hidden">
+      <div class="top-bar">
+        <h1 class="app-title">MOBILIDADE ARTICULAR</h1>
+        <div class="streak-box">
+          <div class="streak-pill" id="streakPill">🔥 0 DIAS SEGUIDOS</div>
+          <div class="record-txt" id="recordTxt">Recorde: 0 dias</div>
+        </div>
+      </div>
+
+      <div class="week-strip" id="weekStrip"></div>
+
+      <div class="quick-bar">
+        <button class="soft-toggle" id="softBtn" onclick="toggleModoSuave()">🛡️ Modo Suave: OFF</button>
+        <button class="link-btn" id="toggleHistBtn" onclick="toggleHistorico()">Ver histórico →</button>
+      </div>
+
+      <div id="softBanner" class="soft-banner hidden">
+        <strong>Modo Suave ativo:</strong> faça até ~80% da amplitude confortável, sem trancos e sem dor. Se punhos ou joelhos estiverem sensíveis, use punhos fechados ou apoio acolchoado.
+      </div>
+
+      <div id="viewTreino">
+        <div class="ficha-tabs" id="fichaTabs"></div>
+        <div class="ficha-sub" id="fichaSub"></div>
+        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+        <div class="prog-label" id="progLabel">0 de 4 concluídos • 0%</div>
+        <div id="listaExercicios"></div>
+        <div class="rest-row">
+          <button class="rest-btn" onclick="abrirModal('DESCANSO')">
+            🛌 Hoje é dia de Descanso Articular (manter streak)
+          </button>
+        </div>
+      </div>
+
+      <div id="viewHistorico" class="hidden">
+        <div id="listaHistorico"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-cta" id="footerCta">
+    <div class="cta-inner">
+      <button id="finishBtn" class="finish-btn" onclick="abrirModal('TREINO')" disabled>
+        ✓ CONCLUIR SESSÃO
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="rigidezModal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">Como suas articulações acordaram hoje?</h2>
+      <p class="modal-sub">Salva primeiro no aparelho e sincroniza com o BD_SAUDE automaticamente.</p>
+      <div class="scale-row">
+        <button class="scale-btn" onclick="selecionarRigidez(1, this)">1</button>
+        <button class="scale-btn" onclick="selecionarRigidez(2, this)">2</button>
+        <button class="scale-btn" onclick="selecionarRigidez(3, this)">3</button>
+        <button class="scale-btn" onclick="selecionarRigidez(4, this)">4</button>
+        <button class="scale-btn" onclick="selecionarRigidez(5, this)">5</button>
+      </div>
+      <div class="scale-legend">
+        <span>1 = Muito rígido / dor</span>
+        <span>5 = Solto e sem dor</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+        <button class="finish-btn" id="confirmarSaveBtn" onclick="confirmarRegistro()">Salvar Registro</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======= CONFIGURAÇÃO =======
+    const API_URL = 'https://script.google.com/macros/s/AKfycby46szG52f5U6QUGUilkQj8ptK1jJbamKHfATzlXV4kWZUshIUXur2CtEksd36tZuqg2w/exec';
+    const KEY_CACHE = 'mobilidade_items_cache';
+    const KEY_QUEUE = 'mobilidade_sync_queue';
+
+    // Estado local
+    let cache = { fichas: null, historico: [] };
+    let queue = [];
+    let viewState = null;
+    let fichaAtual = 'A';
+    let feitos = new Set();
+    let inicioSessao = Date.now();
+    let timerInterval = null;
+    let activeTimerId = null;
+    let mostrandoHist = false;
+    let modoSuave = false;
+    let rigidezSel = 3;
+    let tipoRegistroAtual = 'TREINO';
+
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Monitor Online / Offline
+    window.addEventListener('online', () => { atualizarStatusRede(); sincronizarTudo(false); });
+    window.addEventListener('offline', atualizarStatusRede);
+
+    function atualizarStatusRede() {
+      const online = navigator.onLine;
+      document.getElementById('statusDot').classList.toggle('off', !online);
+      document.getElementById('statusText').textContent = online ? 'Online' : 'Offline';
+      const p = queue.length;
+      document.getElementById('pendingText').textContent = p > 0 ? `• ${p} pendente${p > 1 ? 's' : ''}` : '';
+    }
+
+    function lerStorage() {
+      try {
+        const c = localStorage.getItem(KEY_CACHE);
+        if (c) cache = JSON.parse(c);
+        const q = localStorage.getItem(KEY_QUEUE);
+        if (q) queue = JSON.parse(q);
+      } catch (e) {}
+    }
+
+    function salvarStorage() {
+      localStorage.setItem(KEY_CACHE, JSON.stringify(cache));
+      localStorage.setItem(KEY_QUEUE, JSON.stringify(queue));
+      atualizarStatusRede();
+    }
+
+    function formatarDataLocal(d) {
+      const ano = d.getFullYear();
+      const mes = String(d.getMonth() + 1).padStart(2, '0');
+      const dia = String(d.getDate()).padStart(2, '0');
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function calcularEstado(fichas, historicoBase, fila) {
+      const mapIds = new Map();
+      [...(historicoBase || []), ...(fila || [])].forEach(h => {
+        if (h && h.id) mapIds.set(h.id, h);
+      });
+      const historico = Array.from(mapIds.values()).sort((a, b) => {
+        return `${a.data} ${a.hora}`.localeCompare(`${b.data} ${b.hora}`);
+      });
+
+      const datasSet = new Set(historico.map(h => h.data));
+      const ordemCiclo = ['A', 'B', 'C', 'D'];
+      let proximaFicha = 'A';
+      const apenasTreinos = historico.filter(h => h.tipo !== 'DESCANSO' && ordemCiclo.includes(h.ficha));
+      if (apenasTreinos.length > 0) {
+        const ultima = apenasTreinos[apenasTreinos.length - 1].ficha;
+        const idx = ordemCiclo.indexOf(ultima);
+        proximaFicha = idx >= 0 ? ordemCiclo[(idx + 1) % ordemCiclo.length] : 'A';
+      }
+
+      const hoje = new Date();
+      const hojeStr = formatarDataLocal(hoje);
+      const ontem = new Date(hoje.getTime() - 86400000);
+      const ontemStr = formatarDataLocal(ontem);
+
+      let streakAtual = 0;
+      let cursor = datasSet.has(hojeStr) ? hoje : (datasSet.has(ontemStr) ? ontem : null);
+      while (cursor) {
+        if (datasSet.has(formatarDataLocal(cursor))) {
+          streakAtual++;
+          cursor = new Date(cursor.getTime() - 86400000);
+        } else break;
+      }
+
+      const datasOrdenadas = Array.from(datasSet).sort();
+      let recorde = 0, temp = 0, prevTime = null;
+      datasOrdenadas.forEach(dStr => {
+        const t = new Date(dStr + 'T12:00:00Z').getTime();
+        temp = (prevTime && Math.round((t - prevTime) / 86400000) === 1) ? temp + 1 : 1;
+        if (temp > recorde) recorde = temp;
+        prevTime = t;
+      });
+
+      const semana = [];
+      const diasSigla = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(hoje.getTime() - i * 86400000);
+        const dStr = formatarDataLocal(d);
+        semana.push({ sigla: diasSigla[d.getDay()], data: dStr, feito: datasSet.has(dStr), hoje: i === 0 });
+      }
+
+      return {
+        proximaFicha,
+        fichas,
+        streakAtual,
+        recorde,
+        semana,
+        historicoRecente: historico.slice(-20).reverse()
+      };
+    }
+
+    function renderizarDoCache() {
+      if (!cache.fichas) return;
+      viewState = calcularEstado(cache.fichas, cache.historico, queue);
+      if (!fichaAtual || !viewState.fichas[fichaAtual]) fichaAtual = viewState.proximaFicha;
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      renderTopo();
+      renderTabs();
+      selecionarFicha(fichaAtual, true);
+      renderHistorico();
+    }
+
+    async function sincronizarTudo(manual) {
+      if (!navigator.onLine) {
+        atualizarStatusRede();
+        return;
+      }
+      document.getElementById('statusText').textContent = 'Sincronizando...';
+      try {
+        if (queue.length > 0) {
+          const resp = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ items: queue })
+          });
+          const data = await resp.json();
+          if (data && data.ok) {
+            const synced = new Set(data.syncedIds || []);
+            queue = queue.filter(it => !synced.has(it.id));
+            cache = { fichas: data.fichas, historico: data.historico || [] };
+            salvarStorage();
+            renderizarDoCache();
+          }
+        } else {
+          const resp = await fetch(API_URL);
+          const data = await resp.json();
+          if (data && data.ok) {
+            cache = { fichas: data.fichas, historico: data.historico || [] };
+            salvarStorage();
+            renderizarDoCache();
+          }
+        }
+      } catch (e) {
+        if (manual) document.getElementById('statusText').textContent = 'Erro ao sincronizar';
+      } finally {
+        atualizarStatusRede();
+      }
+    }
+
+    function bip() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), 160);
+      } catch (e) {}
+    }
+
+    function renderTopo() {
+      const s = viewState.streakAtual;
+      document.getElementById('streakPill').textContent = `🔥 ${s} ${s === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS'}`;
+      document.getElementById('recordTxt').textContent = `Recorde: ${viewState.recorde} dias`;
+      document.getElementById('weekStrip').innerHTML = viewState.semana.map(d => `
+        <div class="w-day ${d.feito ? 'done' : ''}">
+          <div>${d.sigla}</div>
+          ${d.hoje && !d.feito ? `<div class="w-today-lbl">Hoje</div>` : `<div class="w-circle">✓</div>`}
+        </div>
+      `).join('');
+    }
+
+    function toggleModoSuave() {
+      modoSuave = !modoSuave;
+      const btn = document.getElementById('softBtn');
+      btn.classList.toggle('on', modoSuave);
+      btn.textContent = modoSuave ? '🛡️ Modo Suave: ON' : '🛡️ Modo Suave: OFF';
+      document.getElementById('softBanner').classList.toggle('hidden', !modoSuave);
+      renderExercicios(viewState.fichas[fichaAtual].itens);
+    }
+
+    function renderTabs() {
+      const letras = ['A', 'B', 'C', 'D'];
+      document.getElementById('fichaTabs').innerHTML = letras.map(l => {
+        const isSug = l === viewState.proximaFicha;
+        const label = isSug ? `FICHA ${l}* (Sugestão)` : `FICHA ${l}`;
+        return `<button class="f-btn ${l === fichaAtual ? 'active' : ''}" onclick="selecionarFicha('${l}')">${label}</button>`;
+      }).join('');
+    }
+
+    function selecionarFicha(letra, manterFeitos) {
+      if (!manterFeitos) {
+        pararTimer();
+        feitos = new Set();
+      }
+      fichaAtual = letra;
+      renderTabs();
+      const f = viewState.fichas[letra];
+      document.getElementById('fichaSub').innerHTML = `<strong>Ficha ${letra}</strong> — ${f.titulo} • ${f.itens.length} exercícios (3–4 min)`;
+      renderExercicios(f.itens);
+      atualizarProgresso();
+    }
+
+    function renderExercicios(itens) {
+      document.getElementById('listaExercicios').innerHTML = itens.map((ex, idx) => {
+        const isDone = feitos.has(ex.id);
+        const metaTxt = ex.tipo === 'TEMPO'
+          ? `${ex.regiao} • ${ex.valor}s • ${ex.lado}`
+          : `${ex.regiao} • ${ex.valor} REPS • ${ex.lado}`;
+
+        const thumbHtml = ex.youtubeId
+          ? `<div class="thumb-box" onclick="toggleVideo('${ex.id}', '${ex.youtubeId}')">
+               <img src="https://img.youtube.com/vi/${ex.youtubeId}/mqdefault.jpg" alt="${ex.nome}" />
+               <div class="play-overlay"><div class="play-tri">▶</div></div>
+             </div>`
+          : '';
+
+        const statusBtn = isDone
+          ? `<button class="badge-feito" onclick="toggleFeito('${ex.id}')">✓ FEITO</button>`
+          : `<button class="btn-marcar" onclick="toggleFeito('${ex.id}')"><span class="chk">✓</span> Marcar como feito</button>`;
+
+        const timerBtn = ex.tipo === 'TEMPO'
+          ? `<button class="btn-timer" id="tbtn-${ex.id}" onclick="iniciarTimer('${ex.id}', ${ex.valor}, '${ex.lado}')">▶ Iniciar Timer</button>`
+          : '';
+
+        const softTip = modoSuave && ex.dicaSuave
+          ? `<div class="ex-soft-tip">🛡️ ${ex.dicaSuave}</div>`
+          : '';
+
+        return `
+          <div class="ex-card ${isDone ? 'done' : ''}" id="card-${ex.id}">
+            <div class="ex-grid">
+              <div>
+                <div class="ex-name">${idx + 1}. ${ex.nome}</div>
+                <div class="ex-meta">${metaTxt}</div>
+                <div id="status-${ex.id}">${statusBtn}</div>
+              </div>
+              ${thumbHtml}
+            </div>
+            <div class="ex-desc">${ex.instrucao}</div>
+            ${softTip}
+            ${timerBtn ? `<div class="ex-actions">${timerBtn}</div>` : ''}
+            <div class="video-embed" id="vwrap-${ex.id}"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleFeito(id) {
+      if (feitos.has(id)) feitos.delete(id);
+      else { feitos.add(id); bip(); }
+      const nowDone = feitos.has(id);
+      document.getElementById('card-' + id).classList.toggle('done', nowDone);
+      document.getElementById('status-' + id).innerHTML = nowDone
+        ? `<button class="badge-feito" onclick="toggleFeito('${id}')">✓ FEITO</button>`
+        : `<button class="btn-marcar" onclick="toggleFeito('${id}')"><span class="chk">✓</span> Marcar como feito</button>`;
+      atualizarProgresso();
+    }
+
+    function atualizarProgresso() {
+      const total = viewState.fichas[fichaAtual].itens.length || 1;
+      const pct = Math.round((feitos.size / total) * 100);
+      document.getElementById('progFill').style.width = `${pct}%`;
+      document.getElementById('progLabel').textContent = `${feitos.size} de ${total} concluídos • ${pct}%`;
+      const btn = document.getElementById('finishBtn');
+      btn.disabled = feitos.size === 0;
+      btn.textContent = `✓ CONCLUIR SESSÃO (Ficha ${fichaAtual})`;
+    }
+
+    function toggleVideo(id, ytId) {
+      const box = document.getElementById('vwrap-' + id);
+      if (box.classList.contains('open')) {
+        box.classList.remove('open');
+        box.innerHTML = '';
+      } else {
+        box.classList.add('open');
+        box.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      }
+    }
+
+    function pararTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      activeTimerId = null;
+    }
+
+    function iniciarTimer(id, segundos, lado) {
+      const btn = document.getElementById('tbtn-' + id);
+      if (activeTimerId === id) {
+        pararTimer();
+        btn.textContent = `▶ Iniciar Timer`;
+        return;
+      }
+      pararTimer();
+      activeTimerId = id;
+      let restante = segundos;
+      let turno = 1;
+      const maxTurnos = lado === 'UNILATERAL' ? 2 : 1;
+      const upd = () => {
+        const tag = maxTurnos === 2 ? (turno === 1 ? 'DIR ' : 'ESQ ') : '';
+        btn.textContent = `⏸ ${tag}${restante}s`;
+      };
+      upd();
+
+      timerInterval = setInterval(() => {
+        restante--;
+        if (restante <= 0) {
+          bip();
+          if (turno < maxTurnos) {
+            turno = 2; restante = segundos; upd();
+          } else {
+            pararTimer();
+            btn.textContent = '✓ Finalizado';
+            if (!feitos.has(id)) toggleFeito(id);
+          }
+        } else upd();
+      }, 1000);
+    }
+
+    function abrirModal(tipo) {
+      tipoRegistroAtual = tipo;
+      rigidezSel = 3;
+      document.getElementById('modalTitle').textContent = tipo === 'DESCANSO'
+        ? 'Descanso Articular — Rigidez hoje?'
+        : 'Como suas articulações acordaram hoje?';
+      document.querySelectorAll('.scale-btn').forEach((b, i) => b.classList.toggle('sel', i + 1 === 3));
+      document.getElementById('rigidezModal').classList.remove('hidden');
+    }
+
+    function fecharModal() { document.getElementById('rigidezModal').classList.add('hidden'); }
+
+    function selecionarRigidez(val, btn) {
+      rigidezSel = val;
+      document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+    }
+
+    function confirmarRegistro() {
+      const agora = new Date();
+      const duracaoSeg = tipoRegistroAtual === 'DESCANSO'
+        ? 0
+        : Math.max(1, Math.round((Date.now() - inicioSessao) / 1000));
+
+      const novoItem = {
+        id: 'MOB_' + agora.getTime(),
+        data: formatarDataLocal(agora),
+        hora: agora.toTimeString().slice(0, 5),
+        ficha: tipoRegistroAtual === 'DESCANSO' ? 'DESCANSO' : fichaAtual,
+        duracaoSeg,
+        feitos: tipoRegistroAtual === 'DESCANSO' ? 'Descanso articular' : Array.from(feitos).join(', '),
+        rigidez: rigidezSel,
+        tipo: tipoRegistroAtual
+      };
+
+      // Salva primeiro no aparelho (offline-first)
+      queue.push(novoItem);
+      salvarStorage();
+      fecharModal();
+      feitos = new Set();
+      inicioSessao = Date.now();
+      renderizarDoCache();
+      selecionarFicha(viewState.proximaFicha);
+
+      // Tenta sincronizar imediatamente se estiver online
+      sincronizarTudo(false);
+    }
+
+    function toggleHistorico() {
+      mostrandoHist = !mostrandoHist;
+      document.getElementById('viewTreino').classList.toggle('hidden', mostrandoHist);
+      document.getElementById('footerCta').classList.toggle('hidden', mostrandoHist);
+      document.getElementById('viewHistorico').classList.toggle('hidden', !mostrandoHist);
+      document.getElementById('toggleHistBtn').textContent = mostrandoHist ? '← Voltar ao treino' : 'Ver histórico →';
+    }
+
+    function renderHistorico() {
+      const wrap = document.getElementById('listaHistorico');
+      if (!viewState.historicoRecente.length) {
+        wrap.innerHTML = '<div class="loader">Nenhuma sessão registrada ainda.</div>';
+        return;
+      }
+      wrap.innerHTML = viewState.historicoRecente.map(h => {
+        const min = Math.floor(h.duracaoSeg / 60);
+        const seg = h.duracaoSeg % 60;
+        const dur = h.tipo === 'DESCANSO' ? 'Dia de descanso' : (min > 0 ? `${min}m ${seg}s` : `${seg}s`);
+        const rig = h.rigidez ? ` • Rigidez: ${h.rigidez}/5` : '';
+        const dBR = h.data.split('-').reverse().join('/');
+        const isRest = h.tipo === 'DESCANSO';
+        return `
+          <div class="hist-item">
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">${dBR} <span style="color:var(--muted); font-weight:400;">• ${h.hora}</span></div>
+              <div style="font-size:0.78rem; color:var(--muted);">${dur}${rig}</div>
+            </div>
+            <div class="hist-badge ${isRest ? 'rest' : ''}">${isRest ? 'Descanso' : 'Ficha ' + h.ficha}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Boot Offline-First: renderiza cache na hora e depois sincroniza
+    lerStorage();
+    atualizarStatusRede();
+    if (cache.fichas) {
+      renderizarDoCache();
+    }
+    sincronizarTudo(false);
+  </script>
+</body>
+</html>
