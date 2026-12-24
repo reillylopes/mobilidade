@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mobilidade-articular-v1';
+const CACHE_NAME = 'mobilidade-articular-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -23,11 +23,9 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = event.request.url;
-  // Sempre usar a rede para a API do Google Apps Script
   if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) {
     return;
   }
-
   event.respondWith(
     caches.match(event.request).then(cached => cached || fetch(event.request))
   );
