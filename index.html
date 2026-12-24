@@ -17,15 +17,15 @@
     :root {
       --bg: #0D1421;
       --surface: #151F30;
+      --surface-2: #1C2940;
       --surface-done: #122926;
       --border: rgba(255, 255, 255, 0.08);
       --gold: #E3B552;
       --gold-dim: rgba(227, 181, 82, 0.14);
       --green: #22C55E;
       --green-soft: rgba(34, 197, 94, 0.16);
-      --blue-soft: rgba(56, 189, 248, 0.14);
       --blue: #38BDF8;
-      --red-soft: rgba(239, 68, 68, 0.16);
+      --blue-soft: rgba(56, 189, 248, 0.14);
       --red: #F87171;
       --text: #F8FAFC;
       --muted: #94A3B8;
@@ -34,41 +34,65 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(108px + env(safe-area-inset-bottom));
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     .container { max-width: 460px; margin: 0 auto; }
+    .hidden { display: none !important; }
 
-    /* Barra de Status Offline/Online */
+    /* Barra Online/Offline */
     .sync-bar {
       display: flex; justify-content: space-between; align-items: center;
       background: rgba(255,255,255,0.03); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 10px; margin-bottom: 12px; font-size: 0.72rem;
     }
-    .status-dot {
-      display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px;
-      background: var(--green);
-    }
+    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: var(--green); }
     .status-dot.off { background: var(--red); }
     .sync-btn {
       background: none; border: 1px solid var(--border); color: var(--gold);
       border-radius: 6px; padding: 3px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
     }
 
-    /* Topo */
-    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-    .app-title { font-size: 1.12rem; font-weight: 800; letter-spacing: 0.04em; margin: 2px 0 0; }
+    /* Perfil Header (Home) */
+    .profile-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+    .profile-left { display: flex; align-items: center; gap: 10px; }
+    .avatar-wrap {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 2px solid var(--gold); overflow: hidden;
+      background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--gold); font-size: 1rem; flex-shrink: 0;
+    }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .hello-name { font-size: 1.05rem; font-weight: 800; line-height: 1.15; }
+    .app-sub { font-size: 0.72rem; color: var(--gold); font-weight: 700; letter-spacing: 0.05em; }
+
     .streak-box { text-align: right; }
     .streak-pill {
       display: inline-flex; align-items: center; gap: 4px;
       background: var(--gold-dim); border: 1px solid rgba(227, 181, 82, 0.45);
-      color: var(--gold); font-size: 0.72rem; font-weight: 800;
-      padding: 4px 10px; border-radius: 99px;
+      color: var(--gold); font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 99px;
     }
-    .record-txt { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    .record-txt { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+    /* Card Destaque Streak + Sugestão */
+    .hero-card {
+      background: linear-gradient(145deg, #18253A, #121B2B);
+      border: 1px solid rgba(227, 181, 82, 0.35);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .hero-label { font-size: 0.72rem; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+    .hero-title { font-size: 1.2rem; font-weight: 800; margin: 2px 0; }
+    .hero-sub { font-size: 0.8rem; color: var(--muted); }
+    .btn-gold {
+      background: var(--gold); color: #0D1421; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
+    }
 
     /* Semana */
     .week-strip {
@@ -83,142 +107,184 @@
       font-size: 0.72rem; color: transparent;
     }
     .w-day.done .w-circle { background: var(--green); color: #062112; font-weight: 900; }
-    .w-today-lbl { font-size: 0.72rem; color: var(--text); font-weight: 700; margin-top: 6px; }
+    .w-today-lbl { font-size: 0.7rem; color: var(--text); font-weight: 700; margin-top: 6px; }
 
-    /* Ações Rápidas */
-    .quick-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    /* Grid Fichas A B C D */
+    .section-title { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 2px 8px; }
+    .fichas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .ficha-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; text-align: left; cursor: pointer; color: var(--text); position: relative;
+    }
+    .ficha-tile.suggested { border-color: var(--gold); background: linear-gradient(145deg, #1E293B, #172133); }
+    .tile-badge {
+      position: absolute; top: 10px; right: 10px; font-size: 0.65rem; font-weight: 800;
+      background: var(--gold-dim); color: var(--gold); padding: 2px 7px; border-radius: 99px;
+    }
+    .tile-letter { font-size: 1.5rem; font-weight: 900; color: var(--gold); line-height: 1; }
+    .tile-name { font-size: 0.86rem; font-weight: 700; margin-top: 6px; }
+    .tile-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* Botões Ação Home */
+    .home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .action-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .action-tile.rest { border-color: rgba(56, 189, 248, 0.35); color: #7DD3FC; background: rgba(56, 189, 248, 0.08); }
+
+    /* Gráfico Mensal de Dificuldade */
+    .chart-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .chart-bars {
+      display: flex; align-items: flex-end; gap: 6px; height: 96px; margin-top: 10px; padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .bar-fill { width: 100%; max-width: 18px; border-radius: 5px 5px 0 0; background: var(--gold); min-height: 4px; }
+    .bar-val { font-size: 0.65rem; color: var(--gold); font-weight: 700; margin-bottom: 2px; }
+    .bar-lbl { font-size: 0.62rem; color: var(--muted); margin-top: 4px; }
+
+    /* ===== VIEW FICHA (EXECUÇÃO) ===== */
+    .ficha-topbar {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .back-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
     .soft-toggle {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--muted); font-size: 0.75rem; font-weight: 700;
-      padding: 6px 10px; border-radius: 99px; cursor: pointer;
+      color: var(--muted); font-size: 0.78rem; font-weight: 700;
+      padding: 8px 12px; border-radius: 10px; cursor: pointer;
     }
     .soft-toggle.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
-    .link-btn { background: none; border: none; color: var(--gold); font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 0; }
 
-    .soft-banner {
-      background: var(--blue-soft); border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #BAE6FD; font-size: 0.76rem; line-height: 1.35;
-      padding: 9px 12px; border-radius: 10px; margin-bottom: 10px;
+    /* Player de Vídeo no Topo (Mudo por padrão) */
+    .video-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #000; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(227, 181, 82, 0.35); margin-bottom: 12px;
+    }
+    .video-stage iframe { width: 100%; height: 100%; border: 0; }
+    .video-badge {
+      position: absolute; top: 8px; left: 8px; right: 8px; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .vid-pill {
+      background: rgba(13, 20, 33, 0.82); color: var(--gold); border: 1px solid rgba(227, 181, 82, 0.4);
+      padding: 4px 10px; border-radius: 99px; font-size: 0.7rem; font-weight: 800;
+    }
+    .sound-btn {
+      pointer-events: auto; background: rgba(13, 20, 33, 0.88); color: #fff;
+      border: 1px solid rgba(255,255,255,0.28); padding: 5px 10px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
     }
 
-    /* Fichas ABCD */
-    .ficha-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; }
-    .ficha-tabs::-webkit-scrollbar { display: none; }
-    .f-btn {
-      flex: 1; min-width: fit-content; background: var(--surface);
-      border: 1px solid var(--border); color: var(--muted);
-      padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
+    /* Cronômetro de Descanso Circular */
+    .rest-timer-banner {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1C2940; border: 1px solid var(--gold); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 12px;
     }
-    .f-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .rt-time { font-size: 1.5rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .rt-skip {
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
 
-    .ficha-sub { font-size: 0.8rem; color: var(--muted); margin: 4px 2px 10px; }
-    .ficha-sub strong { color: var(--text); }
-
-    .prog-track { height: 5px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
-    .prog-fill { height: 100%; width: 0%; background: var(--gold); border-radius: 99px; transition: width 0.25s ease; }
-    .prog-label { font-size: 0.78rem; color: var(--text); font-weight: 600; margin-bottom: 12px; }
-
-    /* Cards */
+    /* Card de Exercício (Fontes e Botões Maiores) */
     .ex-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-bottom: 10px; transition: 0.2s;
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
     }
-    .ex-card.done { background: var(--surface-done); border-color: rgba(34, 197, 94, 0.35); }
-    .ex-grid { display: grid; grid-template-columns: 1fr 112px; gap: 10px; align-items: center; }
-    .ex-name { font-size: 0.96rem; font-weight: 700; margin: 0 0 4px; line-height: 1.25; }
-    .ex-meta { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 8px; }
-    .ex-desc { font-size: 0.78rem; color: #CBD5E1; line-height: 1.35; margin: 6px 0 6px; }
+    .ex-card.done { background: var(--surface-done); border-color: rgba(34, 197, 94, 0.45); }
+    .ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .area-badge {
+      display: inline-block; background: var(--blue-soft); color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.4); font-size: 0.75rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .lado-badge {
+      display: inline-block; background: var(--gold-dim); color: var(--gold);
+      border: 1px solid rgba(227, 181, 82, 0.35); font-size: 0.75rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 8px; text-transform: uppercase; margin-left: 4px;
+    }
+    .ex-title { font-size: 1.18rem; font-weight: 800; margin: 6px 0 4px; }
+    .ex-big-meta {
+      font-size: 2rem; font-weight: 900; color: var(--gold); line-height: 1.05;
+      display: flex; align-items: baseline; gap: 6px; margin: 6px 0;
+    }
+    .ex-big-unit { font-size: 0.9rem; color: var(--text); font-weight: 700; text-transform: uppercase; }
+    .ex-desc { font-size: 0.84rem; color: #CBD5E1; line-height: 1.38; margin: 6px 0 8px; }
     .ex-soft-tip {
-      font-size: 0.74rem; color: #7DD3FC; background: rgba(56, 189, 248, 0.09);
-      border-left: 2px solid var(--blue); padding: 5px 8px; border-radius: 4px; margin: 4px 0 6px;
+      font-size: 0.78rem; color: #7DD3FC; background: rgba(56, 189, 248, 0.09);
+      border-left: 3px solid var(--blue); padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;
     }
 
-    .thumb-box {
-      position: relative; width: 112px; height: 68px; border-radius: 10px;
-      overflow: hidden; background: #000; cursor: pointer; border: 1px solid rgba(255,255,255,0.12);
+    /* Linhas de Série Grandes */
+    .series-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
     }
-    .thumb-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; }
-    .play-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.28); }
-    .play-tri {
-      width: 26px; height: 26px; border-radius: 50%; background: rgba(15,23,42,0.82);
-      border: 1px solid rgba(255,255,255,0.7); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 0.72rem; padding-left: 2px;
+    .series-row.done { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); }
+    .series-info { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 800; }
+    .series-pill {
+      background: rgba(13, 20, 33, 0.65); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 8px; font-size: 0.95rem; font-weight: 800; color: var(--text);
     }
-    .video-embed { margin-top: 10px; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; display: none; }
-    .video-embed.open { display: block; }
-    .video-embed iframe { width: 100%; height: 100%; border: 0; }
+    .check-big {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2.5px solid var(--muted); background: transparent;
+      color: transparent; font-size: 1.3rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .series-row.done .check-big { background: var(--green); border-color: var(--green); color: #052011; }
 
-    .ex-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
-    .badge-feito {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: var(--green-soft); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.4);
-      padding: 5px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    .ex-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-outline {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18);
+      color: var(--text); padding: 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
     }
-    .btn-marcar {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: transparent; border: 1px solid rgba(255,255,255,0.2);
-      color: var(--text); padding: 6px 10px; border-radius: 8px;
-      font-size: 0.76rem; font-weight: 600; cursor: pointer;
-    }
-    .btn-marcar span.chk {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 16px; height: 16px; border-radius: 4px;
-      background: var(--green); color: #052011; font-weight: 900; font-size: 0.7rem;
-    }
-    .btn-timer {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
-      color: var(--text); padding: 6px 10px; border-radius: 8px;
-      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    .btn-all-done {
+      background: var(--green-soft); border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #4ADE80; padding: 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
     }
 
-    .rest-row { text-align: center; margin: 14px 0 6px; }
-    .rest-btn {
-      background: transparent; border: 1px dashed rgba(148, 163, 184, 0.35);
-      color: var(--muted); font-size: 0.76rem; font-weight: 600;
-      padding: 8px 14px; border-radius: 10px; cursor: pointer;
-    }
-
-    /* Rodapé fixo */
+    /* Rodapé Fixo */
     .footer-cta {
       position: fixed; left: 0; right: 0; bottom: 0;
       padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
-      background: linear-gradient(to top, var(--bg) 72%, rgba(13,20,33,0));
+      background: linear-gradient(to top, var(--bg) 75%, rgba(13,20,33,0));
     }
     .cta-inner { max-width: 460px; margin: 0 auto; }
     .finish-btn {
-      width: 100%; padding: 14px; border-radius: 12px; border: none;
-      background: var(--gold); color: #0D1421; font-size: 0.94rem; font-weight: 800;
-      letter-spacing: 0.02em; cursor: pointer; box-shadow: 0 6px 20px rgba(227, 181, 82, 0.25);
+      width: 100%; padding: 15px; border-radius: 12px; border: none;
+      background: var(--gold); color: #0D1421; font-size: 0.98rem; font-weight: 900;
+      letter-spacing: 0.02em; cursor: pointer;
     }
-    .finish-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    .finish-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* Modal */
+    /* Modal Avaliação 1 a 10 */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.76);
       display: flex; align-items: flex-end; justify-content: center;
-      padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); z-index: 50;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); z-index: 60;
     }
     .modal-card {
       width: 100%; max-width: 460px; background: var(--surface);
-      border: 1px solid rgba(227, 181, 82, 0.35); border-radius: 18px; padding: 18px 16px;
+      border: 1px solid rgba(227, 181, 82, 0.45); border-radius: 18px; padding: 18px 16px;
     }
-    .modal-title { font-size: 1rem; font-weight: 800; margin: 0 0 4px; }
-    .modal-sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 14px; }
-    .scale-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
-    .scale-btn {
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 12px 4px;
-      font-size: 1.05rem; font-weight: 800; cursor: pointer;
+    .diff-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
+    .diff-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
+      padding: 13px 0; border-radius: 10px; font-size: 1.05rem; font-weight: 800; cursor: pointer;
     }
-    .scale-btn.sel { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
-    .scale-legend { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-bottom: 14px; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
-    .btn-cancel {
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
-      color: var(--muted); border-radius: 10px; padding: 12px; font-weight: 700; cursor: pointer;
-    }
+    .diff-btn.sel { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
 
     .hist-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -227,13 +293,11 @@
     }
     .hist-badge { background: var(--gold-dim); color: var(--gold); font-weight: 800; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; }
     .hist-badge.rest { background: var(--blue-soft); color: var(--blue); }
-    .hidden { display: none !important; }
-    .loader { text-align: center; padding: 60px 10px; color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Barra de Sincronização Offline-First -->
+    <!-- Barra Offline/Online -->
     <div class="sync-bar">
       <div>
         <span class="status-dot" id="statusDot"></span>
@@ -243,105 +307,155 @@
       <button class="sync-btn" onclick="sincronizarTudo(true)">↻ Sincronizar</button>
     </div>
 
-    <div id="loader" class="loader">Carregando seu treino...</div>
-
-    <div id="app" class="hidden">
-      <div class="top-bar">
-        <h1 class="app-title">MOBILIDADE ARTICULAR</h1>
+    <!-- ================= TELA INICIAL (HOME) ================= -->
+    <div id="viewHome">
+      <div class="profile-header">
+        <div class="profile-left">
+          <div class="avatar-wrap">
+            <img src="foto-reilly.jpg" alt="Reilly" onerror="this.remove(); this.parentElement.textContent='RL';" />
+          </div>
+          <div>
+            <div class="hello-name">Olá, Reilly Lopes</div>
+            <div class="app-sub">MOBILIDADE ARTICULAR</div>
+          </div>
+        </div>
         <div class="streak-box">
           <div class="streak-pill" id="streakPill">🔥 0 DIAS SEGUIDOS</div>
           <div class="record-txt" id="recordTxt">Recorde: 0 dias</div>
         </div>
       </div>
 
+      <!-- Destaque Sugestão do Dia -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Sugestão para hoje</div>
+            <div class="hero-title" id="heroTitle">Ficha A — Quadril & Tornozelo</div>
+            <div class="hero-sub">4 exercícios • 3 séries cada (~4 min)</div>
+          </div>
+        </div>
+        <button class="btn-gold" style="width:100%;" onclick="abrirFicha(state.proximaFicha)">
+          ▶ Iniciar Treino Sugerido
+        </button>
+      </div>
+
+      <!-- Barra Semanal -->
       <div class="week-strip" id="weekStrip"></div>
 
-      <div class="quick-bar">
+      <!-- Botões das Fichas -->
+      <div class="section-title">Escolher Ficha</div>
+      <div class="fichas-grid" id="fichasGrid"></div>
+
+      <!-- Ações Rápidas Home -->
+      <div class="home-actions">
+        <button class="action-tile rest" onclick="abrirModalAvaliacao('DESCANSO')">
+          🛌 Descanso Articular
+        </button>
+        <button class="action-tile" onclick="abrirHistorico()">
+          📅 Histórico
+        </button>
+      </div>
+
+      <!-- Gráfico de Dificuldade do Mês -->
+      <div class="chart-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.86rem; font-weight:800;">Dificuldade no Mês (1–10)</span>
+          <span id="avgDiffTxt" style="font-size:0.75rem; color:var(--gold); font-weight:700;">Média: —</span>
+        </div>
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+    </div>
+
+    <!-- ================= TELA FICHA (EXECUÇÃO) ================= -->
+    <div id="viewFicha" class="hidden">
+      <div class="ficha-topbar">
+        <button class="back-btn" onclick="voltarHome()">← Início</button>
         <button class="soft-toggle" id="softBtn" onclick="toggleModoSuave()">🛡️ Modo Suave: OFF</button>
-        <button class="link-btn" id="toggleHistBtn" onclick="toggleHistorico()">Ver histórico →</button>
       </div>
 
-      <div id="softBanner" class="soft-banner hidden">
-        <strong>Modo Suave ativo:</strong> faça até ~80% da amplitude confortável, sem trancos e sem dor. Se punhos ou joelhos estiverem sensíveis, use punhos fechados ou apoio acolchoado.
-      </div>
-
-      <div id="viewTreino">
-        <div class="ficha-tabs" id="fichaTabs"></div>
-        <div class="ficha-sub" id="fichaSub"></div>
-        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
-        <div class="prog-label" id="progLabel">0 de 4 concluídos • 0%</div>
-        <div id="listaExercicios"></div>
-        <div class="rest-row">
-          <button class="rest-btn" onclick="abrirModal('DESCANSO')">
-            🛌 Hoje é dia de Descanso Articular (manter streak)
-          </button>
+      <!-- Vídeo no Topo (Mudo por padrão) -->
+      <div class="video-stage" id="videoStage">
+        <iframe id="videoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        <div class="video-badge">
+          <span class="vid-pill" id="vidLabel">Execução do exercício</span>
+          <button class="sound-btn" id="soundBtn" onclick="alternarSomVideo()">🔇 Ativar som</button>
         </div>
       </div>
 
-      <div id="viewHistorico" class="hidden">
-        <div id="listaHistorico"></div>
+      <!-- Cronômetro de Descanso Regressivo -->
+      <div class="rest-timer-banner hidden" id="restBanner">
+        <div>
+          <div style="font-size:0.72rem; color:var(--muted); font-weight:700; text-transform:uppercase;">Descanso entre séries</div>
+          <div class="rt-time" id="rtTime">00:30</div>
+        </div>
+        <button class="rt-skip" onclick="pararDescanso()">Pular</button>
       </div>
+
+      <div id="fichaHeaderInfo" style="margin-bottom:10px;">
+        <div style="font-size:1.15rem; font-weight:900;" id="fichaNomeTopo">Ficha A</div>
+        <div style="font-size:0.8rem; color:var(--muted);" id="fichaProgTopo">0% concluído</div>
+      </div>
+
+      <div id="listaExercicios"></div>
+    </div>
+
+    <!-- ================= TELA HISTÓRICO ================= -->
+    <div id="viewHistorico" class="hidden">
+      <div class="ficha-topbar">
+        <button class="back-btn" onclick="voltarHome()">← Início</button>
+        <span style="font-weight:800; font-size:0.95rem;">Histórico de Sessões</span>
+      </div>
+      <div id="listaHistorico"></div>
     </div>
   </div>
 
-  <div class="footer-cta" id="footerCta">
+  <!-- Rodapé Fixo (Apenas na Ficha) -->
+  <div class="footer-cta hidden" id="footerCta">
     <div class="cta-inner">
-      <button id="finishBtn" class="finish-btn" onclick="abrirModal('TREINO')" disabled>
-        ✓ CONCLUIR SESSÃO
+      <button class="finish-btn" id="finishBtn" onclick="abrirModalAvaliacao('TREINO')">
+        ✓ CONCLUIR TREINO
       </button>
     </div>
   </div>
 
-  <div class="modal-bg hidden" id="rigidezModal">
+  <!-- Modal Avaliação Dificuldade 1 a 10 -->
+  <div class="modal-bg hidden" id="modalAvaliacao">
     <div class="modal-card">
-      <h2 class="modal-title" id="modalTitle">Como suas articulações acordaram hoje?</h2>
-      <p class="modal-sub">Salva primeiro no aparelho e sincroniza com o BD_SAUDE automaticamente.</p>
-      <div class="scale-row">
-        <button class="scale-btn" onclick="selecionarRigidez(1, this)">1</button>
-        <button class="scale-btn" onclick="selecionarRigidez(2, this)">2</button>
-        <button class="scale-btn" onclick="selecionarRigidez(3, this)">3</button>
-        <button class="scale-btn" onclick="selecionarRigidez(4, this)">4</button>
-        <button class="scale-btn" onclick="selecionarRigidez(5, this)">5</button>
-      </div>
-      <div class="scale-legend">
-        <span>1 = Muito rígido / dor</span>
-        <span>5 = Solto e sem dor</span>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
-        <button class="finish-btn" id="confirmarSaveBtn" onclick="confirmarRegistro()">Salvar Registro</button>
+      <div style="font-size:1.05rem; font-weight:800;" id="modalTitle">Quão difícil foi o treino hoje?</div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Toque em uma nota de 1 (muito leve) a 10 (muito difícil).</div>
+      <div class="diff-grid" id="diffGrid"></div>
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:6px;">
+        <button class="btn-outline" onclick="fecharModal()">Cancelar</button>
+        <button class="btn-gold" onclick="confirmarRegistro()">Salvar Registro</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ======= CONFIGURAÇÃO =======
     const API_URL = 'https://script.google.com/macros/s/AKfycby46szG52f5U6QUGUilkQj8ptK1jJbamKHfATzlXV4kWZUshIUXur2CtEksd36tZuqg2w/exec';
-    const KEY_CACHE = 'mobilidade_items_cache';
-    const KEY_QUEUE = 'mobilidade_sync_queue';
+    const KEY_CACHE = 'mobilidade_pwa_cache_v2';
+    const KEY_QUEUE = 'mobilidade_pwa_queue_v2';
+    const DESCANSO_PADRAO_SEG = 30;
 
-    // Estado local
     let cache = { fichas: null, historico: [] };
     let queue = [];
-    let viewState = null;
+    let state = null;
     let fichaAtual = 'A';
-    let feitos = new Set();
-    let inicioSessao = Date.now();
-    let timerInterval = null;
-    let activeTimerId = null;
-    let mostrandoHist = false;
     let modoSuave = false;
-    let rigidezSel = 3;
+    let seriesFeitas = {}; // { EX01: [true, false, false] }
+    let inicioSessao = Date.now();
+    let activeVideoYtId = '';
+    let videoMudo = true;
+    let restInterval = null;
+    let restLeft = 0;
+    let notaSel = 5;
     let tipoRegistroAtual = 'TREINO';
 
     // Service Worker
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
-    // Monitor Online / Offline
     window.addEventListener('online', () => { atualizarStatusRede(); sincronizarTudo(false); });
     window.addEventListener('offline', atualizarStatusRede);
 
@@ -369,89 +483,359 @@
     }
 
     function formatarDataLocal(d) {
-      const ano = d.getFullYear();
-      const mes = String(d.getMonth() + 1).padStart(2, '0');
-      const dia = String(d.getDate()).padStart(2, '0');
-      return `${ano}-${mes}-${dia}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function calcularEstado(fichas, historicoBase, fila) {
+    function bip() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 880; gain.gain.value = 0.14;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); setTimeout(() => osc.stop(), 180);
+      } catch (e) {}
+    }
+
+    function calcularEstado(fichas, histBase, fila) {
       const mapIds = new Map();
-      [...(historicoBase || []), ...(fila || [])].forEach(h => {
-        if (h && h.id) mapIds.set(h.id, h);
-      });
-      const historico = Array.from(mapIds.values()).sort((a, b) => {
-        return `${a.data} ${a.hora}`.localeCompare(`${b.data} ${b.hora}`);
-      });
+      [...(histBase || []), ...(fila || [])].forEach(h => { if (h && h.id) mapIds.set(h.id, h); });
+      const historico = Array.from(mapIds.values()).sort((a, b) => `${a.data} ${a.hora}`.localeCompare(`${b.data} ${b.hora}`));
 
       const datasSet = new Set(historico.map(h => h.data));
-      const ordemCiclo = ['A', 'B', 'C', 'D'];
+      const ordem = ['A', 'B', 'C', 'D'];
       let proximaFicha = 'A';
-      const apenasTreinos = historico.filter(h => h.tipo !== 'DESCANSO' && ordemCiclo.includes(h.ficha));
-      if (apenasTreinos.length > 0) {
-        const ultima = apenasTreinos[apenasTreinos.length - 1].ficha;
-        const idx = ordemCiclo.indexOf(ultima);
-        proximaFicha = idx >= 0 ? ordemCiclo[(idx + 1) % ordemCiclo.length] : 'A';
+      const treinos = historico.filter(h => h.tipo !== 'DESCANSO' && ordem.includes(h.ficha));
+      if (treinos.length > 0) {
+        const idx = ordem.indexOf(treinos[treinos.length - 1].ficha);
+        proximaFicha = idx >= 0 ? ordem[(idx + 1) % 4] : 'A';
       }
 
       const hoje = new Date();
       const hojeStr = formatarDataLocal(hoje);
       const ontem = new Date(hoje.getTime() - 86400000);
-      const ontemStr = formatarDataLocal(ontem);
-
       let streakAtual = 0;
-      let cursor = datasSet.has(hojeStr) ? hoje : (datasSet.has(ontemStr) ? ontem : null);
-      while (cursor) {
-        if (datasSet.has(formatarDataLocal(cursor))) {
-          streakAtual++;
-          cursor = new Date(cursor.getTime() - 86400000);
-        } else break;
+      let cursor = datasSet.has(hojeStr) ? hoje : (datasSet.has(formatarDataLocal(ontem)) ? ontem : null);
+      while (cursor && datasSet.has(formatarDataLocal(cursor))) {
+        streakAtual++;
+        cursor = new Date(cursor.getTime() - 86400000);
       }
 
-      const datasOrdenadas = Array.from(datasSet).sort();
-      let recorde = 0, temp = 0, prevTime = null;
-      datasOrdenadas.forEach(dStr => {
-        const t = new Date(dStr + 'T12:00:00Z').getTime();
-        temp = (prevTime && Math.round((t - prevTime) / 86400000) === 1) ? temp + 1 : 1;
+      const datasOrd = Array.from(datasSet).sort();
+      let recorde = 0, temp = 0, prev = null;
+      datasOrd.forEach(ds => {
+        const t = new Date(ds + 'T12:00:00Z').getTime();
+        temp = (prev && Math.round((t - prev) / 86400000) === 1) ? temp + 1 : 1;
         if (temp > recorde) recorde = temp;
-        prevTime = t;
+        prev = t;
       });
 
-      const semana = [];
       const diasSigla = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+      const semana = [];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(hoje.getTime() - i * 86400000);
-        const dStr = formatarDataLocal(d);
-        semana.push({ sigla: diasSigla[d.getDay()], data: dStr, feito: datasSet.has(dStr), hoje: i === 0 });
+        const ds = formatarDataLocal(d);
+        semana.push({ sigla: diasSigla[d.getDay()], feito: datasSet.has(ds), hoje: i === 0 });
       }
 
-      return {
-        proximaFicha,
-        fichas,
-        streakAtual,
-        recorde,
-        semana,
-        historicoRecente: historico.slice(-20).reverse()
-      };
+      return { fichas, historico, proximaFicha, streakAtual, recorde, semana };
     }
 
-    function renderizarDoCache() {
+    function renderHome() {
       if (!cache.fichas) return;
-      viewState = calcularEstado(cache.fichas, cache.historico, queue);
-      if (!fichaAtual || !viewState.fichas[fichaAtual]) fichaAtual = viewState.proximaFicha;
-      document.getElementById('loader').classList.add('hidden');
-      document.getElementById('app').classList.remove('hidden');
-      renderTopo();
-      renderTabs();
-      selecionarFicha(fichaAtual, true);
-      renderHistorico();
+      state = calcularEstado(cache.fichas, cache.historico, queue);
+
+      document.getElementById('streakPill').textContent = `🔥 ${state.streakAtual} ${state.streakAtual === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS'}`;
+      document.getElementById('recordTxt').textContent = `Recorde: ${state.recorde} dias`;
+
+      const sug = state.proximaFicha;
+      const fSug = state.fichas[sug];
+      document.getElementById('heroTitle').textContent = `Ficha ${sug} — ${fSug ? fSug.titulo : ''}`;
+
+      document.getElementById('weekStrip').innerHTML = state.semana.map(d => `
+        <div class="w-day ${d.feito ? 'done' : ''}">
+          <div>${d.sigla}</div>
+          ${d.hoje && !d.feito ? `<div class="w-today-lbl">Hoje</div>` : `<div class="w-circle">✓</div>`}
+        </div>
+      `).join('');
+
+      document.getElementById('fichasGrid').innerHTML = ['A', 'B', 'C', 'D'].map(l => {
+        const f = state.fichas[l];
+        const isSug = l === sug;
+        return `
+          <button class="ficha-tile ${isSug ? 'suggested' : ''}" onclick="abrirFicha('${l}')">
+            ${isSug ? `<span class="tile-badge">SUGESTÃO</span>` : ''}
+            <div class="tile-letter">${l}</div>
+            <div class="tile-name">${f ? f.titulo : 'Ficha ' + l}</div>
+            <div class="tile-meta">${f ? f.itens.length : 0} exercícios • 3 séries</div>
+          </button>
+        `;
+      }).join('');
+
+      renderGraficoMes();
+    }
+
+    function renderGraficoMes() {
+      const mesAtual = formatarDataLocal(new Date()).slice(0, 7);
+      const dadosMes = state.historico.filter(h => h.data.startsWith(mesAtual) && h.dificuldade);
+      const wrap = document.getElementById('chartBars');
+      const avgEl = document.getElementById('avgDiffTxt');
+
+      if (!dadosMes.length) {
+        avgEl.textContent = 'Média: —';
+        wrap.innerHTML = '<div style="width:100%; text-align:center; color:var(--muted); font-size:0.78rem; padding-bottom:24px;">Sem avaliações neste mês ainda.</div>';
+        return;
+      }
+
+      const soma = dadosMes.reduce((acc, h) => acc + Number(h.dificuldade), 0);
+      avgEl.textContent = `Média: ${(soma / dadosMes.length).toFixed(1)}/10`;
+
+      wrap.innerHTML = dadosMes.slice(-10).map(h => {
+        const val = Number(h.dificuldade);
+        const pct = Math.max(10, Math.round((val / 10) * 100));
+        const dia = h.data.slice(8, 10);
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${val}</div>
+            <div class="bar-fill" style="height:${pct}%;"></div>
+            <div class="bar-lbl">${dia}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function voltarHome() {
+      pararDescanso();
+      document.getElementById('videoFrame').src = '';
+      document.getElementById('viewHome').classList.remove('hidden');
+      document.getElementById('viewFicha').classList.add('hidden');
+      document.getElementById('viewHistorico').classList.add('hidden');
+      document.getElementById('footerCta').classList.add('hidden');
+      renderHome();
+    }
+
+    function abrirHistorico() {
+      document.getElementById('viewHome').classList.add('hidden');
+      document.getElementById('viewFicha').classList.add('hidden');
+      document.getElementById('footerCta').classList.add('hidden');
+      document.getElementById('viewHistorico').classList.remove('hidden');
+
+      const wrap = document.getElementById('listaHistorico');
+      const rec = state.historico.slice(-25).reverse();
+      if (!rec.length) {
+        wrap.innerHTML = '<div style="text-align:center; padding:30px; color:var(--muted);">Nenhum registro ainda.</div>';
+        return;
+      }
+      wrap.innerHTML = rec.map(h => {
+        const isRest = h.tipo === 'DESCANSO';
+        const dBR = h.data.split('-').reverse().join('/');
+        const dif = h.dificuldade ? ` • Dificuldade: ${h.dificuldade}/10` : '';
+        return `
+          <div class="hist-item">
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">${dBR} <span style="color:var(--muted); font-weight:400;">• ${h.hora}</span></div>
+              <div style="font-size:0.78rem; color:var(--muted);">${isRest ? 'Dia de descanso' : Math.round(h.duracaoSeg / 60) + ' min'}${dif}</div>
+            </div>
+            <div class="hist-badge ${isRest ? 'rest' : ''}">${isRest ? 'Descanso' : 'Ficha ' + h.ficha}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirFicha(letra) {
+      fichaAtual = letra;
+      inicioSessao = Date.now();
+      seriesFeitas = {};
+      const f = state.fichas[letra];
+      if (!f) return;
+
+      f.itens.forEach(ex => {
+        seriesFeitas[ex.id] = Array(ex.series || 3).fill(false);
+      });
+
+      document.getElementById('viewHome').classList.add('hidden');
+      document.getElementById('viewHistorico').classList.add('hidden');
+      document.getElementById('viewFicha').classList.remove('hidden');
+      document.getElementById('footerCta').classList.remove('hidden');
+      document.getElementById('fichaNomeTopo').textContent = `Ficha ${letra} — ${f.titulo}`;
+
+      if (f.itens[0] && f.itens[0].youtubeId) {
+        carregarVideo(f.itens[0].youtubeId, f.itens[0].nome);
+      }
+      renderListaExercicios();
+    }
+
+    function carregarVideo(ytId, nomeEx) {
+      activeVideoYtId = ytId;
+      videoMudo = true;
+      document.getElementById('vidLabel').textContent = nomeEx;
+      document.getElementById('soundBtn').textContent = '🔇 Ativar som';
+      document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&rel=0&modestbranding=1&playsinline=1`;
+    }
+
+    function alternarSomVideo() {
+      if (!activeVideoYtId) return;
+      videoMudo = !videoMudo;
+      document.getElementById('soundBtn').textContent = videoMudo ? '🔇 Ativar som' : '🔊 Som ativo';
+      document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${activeVideoYtId}?autoplay=1&mute=${videoMudo ? 1 : 0}&rel=0&modestbranding=1&playsinline=1`;
+    }
+
+    function toggleModoSuave() {
+      modoSuave = !modoSuave;
+      const btn = document.getElementById('softBtn');
+      btn.classList.toggle('on', modoSuave);
+      btn.textContent = modoSuave ? '🛡️ Modo Suave: ON' : '🛡️ Modo Suave: OFF';
+      renderListaExercicios();
+    }
+
+    function renderListaExercicios() {
+      const f = state.fichas[fichaAtual];
+      let totalSeries = 0, feitasTotal = 0;
+
+      document.getElementById('listaExercicios').innerHTML = f.itens.map((ex, idx) => {
+        const arr = seriesFeitas[ex.id] || [];
+        const exFeitas = arr.filter(Boolean).length;
+        const exDone = exFeitas === arr.length;
+        totalSeries += arr.length;
+        feitasTotal += exFeitas;
+
+        const valBase = ex.valor;
+        const valExib = modoSuave ? Math.max(1, Math.round(valBase * 0.8)) : valBase;
+        const unitTxt = ex.tipo === 'TEMPO' ? 'SEGUNDOS' : 'REPETIÇÕES';
+
+        const rowsHtml = arr.map((ok, sIdx) => `
+          <div class="series-row ${ok ? 'done' : ''}">
+            <div class="series-info">
+              <span style="color:var(--muted);">S${sIdx + 1}</span>
+              <span class="series-pill">${valExib} ${ex.tipo === 'TEMPO' ? 's' : 'reps'}</span>
+              <span style="font-size:0.78rem; color:var(--muted);">${ex.lado}</span>
+            </div>
+            <button class="check-big" onclick="toggleSerie('${ex.id}', ${sIdx}, '${ex.youtubeId}', '${ex.nome.replace(/'/g, '')}')">✓</button>
+          </div>
+        `).join('');
+
+        return `
+          <div class="ex-card ${exDone ? 'done' : ''}">
+            <div class="ex-head">
+              <div>
+                <span class="area-badge">${ex.regiao}</span>
+                <span class="lado-badge">${ex.lado}</span>
+              </div>
+              <span style="font-size:0.8rem; font-weight:800; color:${exDone ? 'var(--green)' : 'var(--muted)'};">${exFeitas}/${arr.length}</span>
+            </div>
+            <div class="ex-title">${idx + 1}. ${ex.nome}</div>
+            <div class="ex-big-meta">${valExib} <span class="ex-big-unit">${unitTxt}</span></div>
+            <div class="ex-desc">${ex.instrucao}</div>
+            ${modoSuave ? `<div class="ex-soft-tip">🛡️ ${ex.dicaSuave}</div>` : ''}
+            ${rowsHtml}
+            <div class="ex-footer">
+              <button class="btn-outline" onclick="carregarVideo('${ex.youtubeId}', '${ex.nome.replace(/'/g, '')}'); window.scrollTo({top:0, behavior:'smooth'});">🎬 Ver Vídeo</button>
+              <button class="btn-all-done" onclick="concluirTodasSeries('${ex.id}')">✓ Concluir todas</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = totalSeries ? Math.round((feitasTotal / totalSeries) * 100) : 0;
+      document.getElementById('fichaProgTopo').textContent = `${feitasTotal} de ${totalSeries} séries concluídas (${pct}%)`;
+    }
+
+    function toggleSerie(exId, sIdx, ytId, nomeEx) {
+      const arr = seriesFeitas[exId];
+      const estavaFeita = arr[sIdx];
+      arr[sIdx] = !estavaFeita;
+      if (!estavaFeita) {
+        bip();
+        iniciarDescanso(DESCANSO_PADRAO_SEG);
+        if (ytId && activeVideoYtId !== ytId) carregarVideo(ytId, nomeEx);
+      }
+      renderListaExercicios();
+      checarConclusaoAutomatica();
+    }
+
+    function concluirTodasSeries(exId) {
+      seriesFeitas[exId] = seriesFeitas[exId].map(() => true);
+      bip();
+      renderListaExercicios();
+      checarConclusaoAutomatica();
+    }
+
+    function checarConclusaoAutomatica() {
+      const tudoFeito = Object.values(seriesFeitas).every(arr => arr.every(Boolean));
+      if (tudoFeito) {
+        setTimeout(() => abrirModalAvaliacao('TREINO'), 350);
+      }
+    }
+
+    function iniciarDescanso(seg) {
+      pararDescanso();
+      restLeft = seg;
+      document.getElementById('restBanner').classList.remove('hidden');
+      const upd = () => {
+        document.getElementById('rtTime').textContent = `00:${String(restLeft).padStart(2, '0')}`;
+      };
+      upd();
+      restInterval = setInterval(() => {
+        restLeft--;
+        if (restLeft <= 0) {
+          bip();
+          pararDescanso();
+        } else {
+          upd();
+        }
+      }, 1000);
+    }
+
+    function pararDescanso() {
+      if (restInterval) clearInterval(restInterval);
+      restInterval = null;
+      document.getElementById('restBanner').classList.add('hidden');
+    }
+
+    function abrirModalAvaliacao(tipo) {
+      tipoRegistroAtual = tipo;
+      notaSel = tipo === 'DESCANSO' ? 1 : 5;
+      document.getElementById('modalTitle').textContent = tipo === 'DESCANSO'
+        ? 'Descanso Articular — Rigidez hoje (1 a 10)?'
+        : 'Quão difícil foi o treino hoje (1 a 10)?';
+      document.getElementById('diffGrid').innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n => `
+        <button class="diff-btn ${n === notaSel ? 'sel' : ''}" onclick="selecionarNota(${n}, this)">${n}</button>
+      `).join('');
+      document.getElementById('modalAvaliacao').classList.remove('hidden');
+    }
+
+    function fecharModal() {
+      document.getElementById('modalAvaliacao').classList.add('hidden');
+    }
+
+    function selecionarNota(n, btn) {
+      notaSel = n;
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+    }
+
+    function confirmarRegistro() {
+      const agora = new Date();
+      const duracaoSeg = tipoRegistroAtual === 'DESCANSO' ? 0 : Math.max(1, Math.round((Date.now() - inicioSessao) / 1000));
+      const item = {
+        id: 'MOB_' + agora.getTime(),
+        data: formatarDataLocal(agora),
+        hora: agora.toTimeString().slice(0, 5),
+        ficha: tipoRegistroAtual === 'DESCANSO' ? 'DESCANSO' : fichaAtual,
+        duracaoSeg,
+        feitos: tipoRegistroAtual === 'DESCANSO' ? 'Descanso articular' : Object.keys(seriesFeitas).join(', '),
+        dificuldade: notaSel,
+        tipo: tipoRegistroAtual
+      };
+      queue.push(item);
+      salvarStorage();
+      fecharModal();
+      voltarHome();
+      sincronizarTudo(false);
     }
 
     async function sincronizarTudo(manual) {
-      if (!navigator.onLine) {
-        atualizarStatusRede();
-        return;
-      }
+      if (!navigator.onLine) { atualizarStatusRede(); return; }
       document.getElementById('statusText').textContent = 'Sincronizando...';
       try {
         if (queue.length > 0) {
@@ -466,7 +850,7 @@
             queue = queue.filter(it => !synced.has(it.id));
             cache = { fichas: data.fichas, historico: data.historico || [] };
             salvarStorage();
-            renderizarDoCache();
+            renderHome();
           }
         } else {
           const resp = await fetch(API_URL);
@@ -474,7 +858,7 @@
           if (data && data.ok) {
             cache = { fichas: data.fichas, historico: data.historico || [] };
             salvarStorage();
-            renderizarDoCache();
+            renderHome();
           }
         }
       } catch (e) {
@@ -484,267 +868,10 @@
       }
     }
 
-    function bip() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 880;
-        gain.gain.value = 0.12;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => osc.stop(), 160);
-      } catch (e) {}
-    }
-
-    function renderTopo() {
-      const s = viewState.streakAtual;
-      document.getElementById('streakPill').textContent = `🔥 ${s} ${s === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS'}`;
-      document.getElementById('recordTxt').textContent = `Recorde: ${viewState.recorde} dias`;
-      document.getElementById('weekStrip').innerHTML = viewState.semana.map(d => `
-        <div class="w-day ${d.feito ? 'done' : ''}">
-          <div>${d.sigla}</div>
-          ${d.hoje && !d.feito ? `<div class="w-today-lbl">Hoje</div>` : `<div class="w-circle">✓</div>`}
-        </div>
-      `).join('');
-    }
-
-    function toggleModoSuave() {
-      modoSuave = !modoSuave;
-      const btn = document.getElementById('softBtn');
-      btn.classList.toggle('on', modoSuave);
-      btn.textContent = modoSuave ? '🛡️ Modo Suave: ON' : '🛡️ Modo Suave: OFF';
-      document.getElementById('softBanner').classList.toggle('hidden', !modoSuave);
-      renderExercicios(viewState.fichas[fichaAtual].itens);
-    }
-
-    function renderTabs() {
-      const letras = ['A', 'B', 'C', 'D'];
-      document.getElementById('fichaTabs').innerHTML = letras.map(l => {
-        const isSug = l === viewState.proximaFicha;
-        const label = isSug ? `FICHA ${l}* (Sugestão)` : `FICHA ${l}`;
-        return `<button class="f-btn ${l === fichaAtual ? 'active' : ''}" onclick="selecionarFicha('${l}')">${label}</button>`;
-      }).join('');
-    }
-
-    function selecionarFicha(letra, manterFeitos) {
-      if (!manterFeitos) {
-        pararTimer();
-        feitos = new Set();
-      }
-      fichaAtual = letra;
-      renderTabs();
-      const f = viewState.fichas[letra];
-      document.getElementById('fichaSub').innerHTML = `<strong>Ficha ${letra}</strong> — ${f.titulo} • ${f.itens.length} exercícios (3–4 min)`;
-      renderExercicios(f.itens);
-      atualizarProgresso();
-    }
-
-    function renderExercicios(itens) {
-      document.getElementById('listaExercicios').innerHTML = itens.map((ex, idx) => {
-        const isDone = feitos.has(ex.id);
-        const metaTxt = ex.tipo === 'TEMPO'
-          ? `${ex.regiao} • ${ex.valor}s • ${ex.lado}`
-          : `${ex.regiao} • ${ex.valor} REPS • ${ex.lado}`;
-
-        const thumbHtml = ex.youtubeId
-          ? `<div class="thumb-box" onclick="toggleVideo('${ex.id}', '${ex.youtubeId}')">
-               <img src="https://img.youtube.com/vi/${ex.youtubeId}/mqdefault.jpg" alt="${ex.nome}" />
-               <div class="play-overlay"><div class="play-tri">▶</div></div>
-             </div>`
-          : '';
-
-        const statusBtn = isDone
-          ? `<button class="badge-feito" onclick="toggleFeito('${ex.id}')">✓ FEITO</button>`
-          : `<button class="btn-marcar" onclick="toggleFeito('${ex.id}')"><span class="chk">✓</span> Marcar como feito</button>`;
-
-        const timerBtn = ex.tipo === 'TEMPO'
-          ? `<button class="btn-timer" id="tbtn-${ex.id}" onclick="iniciarTimer('${ex.id}', ${ex.valor}, '${ex.lado}')">▶ Iniciar Timer</button>`
-          : '';
-
-        const softTip = modoSuave && ex.dicaSuave
-          ? `<div class="ex-soft-tip">🛡️ ${ex.dicaSuave}</div>`
-          : '';
-
-        return `
-          <div class="ex-card ${isDone ? 'done' : ''}" id="card-${ex.id}">
-            <div class="ex-grid">
-              <div>
-                <div class="ex-name">${idx + 1}. ${ex.nome}</div>
-                <div class="ex-meta">${metaTxt}</div>
-                <div id="status-${ex.id}">${statusBtn}</div>
-              </div>
-              ${thumbHtml}
-            </div>
-            <div class="ex-desc">${ex.instrucao}</div>
-            ${softTip}
-            ${timerBtn ? `<div class="ex-actions">${timerBtn}</div>` : ''}
-            <div class="video-embed" id="vwrap-${ex.id}"></div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function toggleFeito(id) {
-      if (feitos.has(id)) feitos.delete(id);
-      else { feitos.add(id); bip(); }
-      const nowDone = feitos.has(id);
-      document.getElementById('card-' + id).classList.toggle('done', nowDone);
-      document.getElementById('status-' + id).innerHTML = nowDone
-        ? `<button class="badge-feito" onclick="toggleFeito('${id}')">✓ FEITO</button>`
-        : `<button class="btn-marcar" onclick="toggleFeito('${id}')"><span class="chk">✓</span> Marcar como feito</button>`;
-      atualizarProgresso();
-    }
-
-    function atualizarProgresso() {
-      const total = viewState.fichas[fichaAtual].itens.length || 1;
-      const pct = Math.round((feitos.size / total) * 100);
-      document.getElementById('progFill').style.width = `${pct}%`;
-      document.getElementById('progLabel').textContent = `${feitos.size} de ${total} concluídos • ${pct}%`;
-      const btn = document.getElementById('finishBtn');
-      btn.disabled = feitos.size === 0;
-      btn.textContent = `✓ CONCLUIR SESSÃO (Ficha ${fichaAtual})`;
-    }
-
-    function toggleVideo(id, ytId) {
-      const box = document.getElementById('vwrap-' + id);
-      if (box.classList.contains('open')) {
-        box.classList.remove('open');
-        box.innerHTML = '';
-      } else {
-        box.classList.add('open');
-        box.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-      }
-    }
-
-    function pararTimer() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = null;
-      activeTimerId = null;
-    }
-
-    function iniciarTimer(id, segundos, lado) {
-      const btn = document.getElementById('tbtn-' + id);
-      if (activeTimerId === id) {
-        pararTimer();
-        btn.textContent = `▶ Iniciar Timer`;
-        return;
-      }
-      pararTimer();
-      activeTimerId = id;
-      let restante = segundos;
-      let turno = 1;
-      const maxTurnos = lado === 'UNILATERAL' ? 2 : 1;
-      const upd = () => {
-        const tag = maxTurnos === 2 ? (turno === 1 ? 'DIR ' : 'ESQ ') : '';
-        btn.textContent = `⏸ ${tag}${restante}s`;
-      };
-      upd();
-
-      timerInterval = setInterval(() => {
-        restante--;
-        if (restante <= 0) {
-          bip();
-          if (turno < maxTurnos) {
-            turno = 2; restante = segundos; upd();
-          } else {
-            pararTimer();
-            btn.textContent = '✓ Finalizado';
-            if (!feitos.has(id)) toggleFeito(id);
-          }
-        } else upd();
-      }, 1000);
-    }
-
-    function abrirModal(tipo) {
-      tipoRegistroAtual = tipo;
-      rigidezSel = 3;
-      document.getElementById('modalTitle').textContent = tipo === 'DESCANSO'
-        ? 'Descanso Articular — Rigidez hoje?'
-        : 'Como suas articulações acordaram hoje?';
-      document.querySelectorAll('.scale-btn').forEach((b, i) => b.classList.toggle('sel', i + 1 === 3));
-      document.getElementById('rigidezModal').classList.remove('hidden');
-    }
-
-    function fecharModal() { document.getElementById('rigidezModal').classList.add('hidden'); }
-
-    function selecionarRigidez(val, btn) {
-      rigidezSel = val;
-      document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel'));
-      btn.classList.add('sel');
-    }
-
-    function confirmarRegistro() {
-      const agora = new Date();
-      const duracaoSeg = tipoRegistroAtual === 'DESCANSO'
-        ? 0
-        : Math.max(1, Math.round((Date.now() - inicioSessao) / 1000));
-
-      const novoItem = {
-        id: 'MOB_' + agora.getTime(),
-        data: formatarDataLocal(agora),
-        hora: agora.toTimeString().slice(0, 5),
-        ficha: tipoRegistroAtual === 'DESCANSO' ? 'DESCANSO' : fichaAtual,
-        duracaoSeg,
-        feitos: tipoRegistroAtual === 'DESCANSO' ? 'Descanso articular' : Array.from(feitos).join(', '),
-        rigidez: rigidezSel,
-        tipo: tipoRegistroAtual
-      };
-
-      // Salva primeiro no aparelho (offline-first)
-      queue.push(novoItem);
-      salvarStorage();
-      fecharModal();
-      feitos = new Set();
-      inicioSessao = Date.now();
-      renderizarDoCache();
-      selecionarFicha(viewState.proximaFicha);
-
-      // Tenta sincronizar imediatamente se estiver online
-      sincronizarTudo(false);
-    }
-
-    function toggleHistorico() {
-      mostrandoHist = !mostrandoHist;
-      document.getElementById('viewTreino').classList.toggle('hidden', mostrandoHist);
-      document.getElementById('footerCta').classList.toggle('hidden', mostrandoHist);
-      document.getElementById('viewHistorico').classList.toggle('hidden', !mostrandoHist);
-      document.getElementById('toggleHistBtn').textContent = mostrandoHist ? '← Voltar ao treino' : 'Ver histórico →';
-    }
-
-    function renderHistorico() {
-      const wrap = document.getElementById('listaHistorico');
-      if (!viewState.historicoRecente.length) {
-        wrap.innerHTML = '<div class="loader">Nenhuma sessão registrada ainda.</div>';
-        return;
-      }
-      wrap.innerHTML = viewState.historicoRecente.map(h => {
-        const min = Math.floor(h.duracaoSeg / 60);
-        const seg = h.duracaoSeg % 60;
-        const dur = h.tipo === 'DESCANSO' ? 'Dia de descanso' : (min > 0 ? `${min}m ${seg}s` : `${seg}s`);
-        const rig = h.rigidez ? ` • Rigidez: ${h.rigidez}/5` : '';
-        const dBR = h.data.split('-').reverse().join('/');
-        const isRest = h.tipo === 'DESCANSO';
-        return `
-          <div class="hist-item">
-            <div>
-              <div style="font-weight:700; font-size:0.9rem;">${dBR} <span style="color:var(--muted); font-weight:400;">• ${h.hora}</span></div>
-              <div style="font-size:0.78rem; color:var(--muted);">${dur}${rig}</div>
-            </div>
-            <div class="hist-badge ${isRest ? 'rest' : ''}">${isRest ? 'Descanso' : 'Ficha ' + h.ficha}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Boot Offline-First: renderiza cache na hora e depois sincroniza
+    // Boot Offline-First
     lerStorage();
     atualizarStatusRede();
-    if (cache.fichas) {
-      renderizarDoCache();
-    }
+    if (cache.fichas) renderHome();
     sincronizarTudo(false);
   </script>
 </body>
