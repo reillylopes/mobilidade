@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mobilidade-articular-v3';
+const CACHE_NAME = 'mobilidade-articular-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',

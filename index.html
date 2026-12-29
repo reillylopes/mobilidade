@@ -139,6 +139,13 @@
 
     /* Botões Ação Home */
     .home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .wake-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; }
+    .wake-txt { font-size: 0.88rem; font-weight: 800; }
+    .wake-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .switch { position: relative; width: 52px; height: 30px; flex: none; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); cursor: pointer; padding: 0; }
+    .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #94A3B8; transition: all .2s; }
+    .switch[aria-checked="true"] { background: rgba(227,181,82,0.25); border-color: var(--gold); }
+    .switch[aria-checked="true"]::after { left: 25px; background: var(--gold); }
     .action-tile {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
@@ -444,6 +451,15 @@
         <button class="action-tile" onclick="abrirHistorico()">
           📅 Histórico
         </button>
+      </div>
+
+      <!-- Tela sempre acesa (padrão: ligada) -->
+      <div class="wake-row">
+        <div>
+          <div class="wake-txt">💡 Tela sempre acesa</div>
+          <div class="wake-sub" id="wakeSub">A tela não apaga enquanto o app estiver aberto.</div>
+        </div>
+        <button class="switch" id="wakeToggle" role="switch" aria-checked="true" aria-label="Tela sempre acesa" onclick="alternarTelaAcesa()"></button>
       </div>
 
       <!-- Gráfico de Dificuldade do Mês -->
@@ -1202,6 +1218,7 @@
       fecharModal();
       voltarHome();
       sincronizarTudo(false);
+    aplicarTelaAcesa();
     }
 
     async function sincronizarTudo(manual) {
@@ -1254,11 +1271,53 @@
       else if (t.dataset.nota) selecionarNota(Number(t.dataset.nota), t);
     });
 
+    // ===== Tela sempre acesa (Wake Lock) — padrão: ligada, pode desligar =====
+    const KEY_WAKE = 'mobilidade_pwa_tela_acesa_v1';
+    let telaAcesa = localStorage.getItem(KEY_WAKE) !== 'off';
+    let wakeLockSentinel = null;
+
+    async function aplicarTelaAcesa() {
+      const btn = document.getElementById('wakeToggle');
+      const sub = document.getElementById('wakeSub');
+      if (btn) btn.setAttribute('aria-checked', telaAcesa ? 'true' : 'false');
+      if (!('wakeLock' in navigator)) {
+        if (sub) sub.textContent = 'Este navegador não suporta manter a tela acesa.';
+        return;
+      }
+      try {
+        if (telaAcesa && document.visibilityState === 'visible' && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          if (sub) sub.textContent = 'A tela não apaga enquanto o app estiver aberto.';
+        } else if (!telaAcesa && wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+          if (sub) sub.textContent = 'Desligado: a tela apaga no tempo normal do aparelho.';
+        } else if (!telaAcesa && sub) {
+          sub.textContent = 'Desligado: a tela apaga no tempo normal do aparelho.';
+        }
+      } catch (e) { /* sem suporte ou negado: app segue normal */ }
+    }
+
+    function alternarTelaAcesa() {
+      telaAcesa = !telaAcesa;
+      try { localStorage.setItem(KEY_WAKE, telaAcesa ? 'on' : 'off'); } catch (e) {}
+      aplicarTelaAcesa();
+    }
+
+    // O sistema solta o Wake Lock ao sair do app; ao voltar, reaplica se estiver ligado.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') aplicarTelaAcesa();
+    });
+    // Alguns navegadores exigem um toque antes de conceder; tenta de novo no primeiro toque.
+    document.addEventListener('pointerdown', () => aplicarTelaAcesa(), { once: true });
+
     // Boot Offline-First
     lerStorage();
     atualizarStatusRede();
     if (cache.fichas) renderHome();
     sincronizarTudo(false);
+    aplicarTelaAcesa();
   </script>
 </body>
 </html>
