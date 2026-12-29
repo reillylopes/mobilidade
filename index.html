@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0D1421" />
 
   <!-- Meta tags Apple PWA -->
@@ -34,7 +34,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: calc(16px + env(safe-area-inset-top)) 14px calc(108px + env(safe-area-inset-bottom));
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(132px + env(safe-area-inset-bottom));
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -42,6 +42,7 @@
 
     .container { max-width: 460px; margin: 0 auto; }
     .hidden { display: none !important; }
+    button { font-family: inherit; }
 
     /* Barra Online/Offline */
     .sync-bar {
@@ -58,56 +59,67 @@
 
     /* Perfil Header (Home) */
     .profile-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
     }
-    .profile-left { display: flex; align-items: center; gap: 10px; }
     .avatar-wrap {
-      width: 48px; height: 48px; border-radius: 50%;
-      border: 2px solid var(--gold); overflow: hidden;
+      width: 84px; height: 84px; border-radius: 50%;
+      border: 3px solid var(--gold); overflow: hidden;
       background: var(--surface-2); display: flex; align-items: center; justify-content: center;
-      font-weight: 800; color: var(--gold); font-size: 1rem; flex-shrink: 0;
+      font-weight: 800; color: var(--gold); font-size: 1.4rem; flex-shrink: 0;
     }
-    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .hello-name { font-size: 1.05rem; font-weight: 800; line-height: 1.15; }
-    .app-sub { font-size: 0.72rem; color: var(--gold); font-weight: 700; letter-spacing: 0.05em; }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hello-name { font-size: 1.25rem; font-weight: 800; line-height: 1.15; }
+    .app-sub { font-size: 0.72rem; color: var(--gold); font-weight: 700; letter-spacing: 0.05em; margin-top: 3px; }
 
-    .streak-box { text-align: right; }
-    .streak-pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: var(--gold-dim); border: 1px solid rgba(227, 181, 82, 0.45);
-      color: var(--gold); font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 99px;
+    /* Card de sequência em semanas */
+    .weeks-card {
+      background: linear-gradient(145deg, #18253A, #121B2B);
+      border: 1px solid rgba(227, 181, 82, 0.35);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
     }
-    .record-txt { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+    .weeks-main { display: flex; align-items: baseline; gap: 8px; }
+    .weeks-num { font-size: 2.4rem; font-weight: 900; color: var(--gold); line-height: 1; }
+    .weeks-label { font-size: 0.95rem; font-weight: 800; }
+    .weeks-rule { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+    .weeks-progress { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .weeks-progress-txt { font-size: 0.8rem; font-weight: 700; }
+    .week-dots { display: flex; gap: 5px; }
+    .w-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.66rem; font-weight: 700; color: var(--muted);
+    }
+    .w-dot.done { background: var(--green); border-color: var(--green); color: #062112; }
+    .w-dot.today { border-color: var(--gold); color: var(--gold); }
+    .w-dot.done.today { color: #062112; }
+    .weeks-guaranteed {
+      display: inline-block; margin-top: 10px;
+      background: var(--green-soft); border: 1px solid rgba(34,197,94,0.45);
+      color: #4ADE80; font-size: 0.72rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 99px;
+    }
 
-    /* Card Destaque Streak + Sugestão */
+    /* Card Destaque / Sugestão / Feito hoje */
     .hero-card {
       background: linear-gradient(145deg, #18253A, #121B2B);
       border: 1px solid rgba(227, 181, 82, 0.35);
       border-radius: 16px; padding: 14px; margin-bottom: 12px;
     }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .hero-card.done-today { border-color: rgba(34,197,94,0.45); }
     .hero-label { font-size: 0.72rem; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+    .hero-card.done-today .hero-label { color: #4ADE80; }
     .hero-title { font-size: 1.2rem; font-weight: 800; margin: 2px 0; }
-    .hero-sub { font-size: 0.8rem; color: var(--muted); }
+    .hero-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
     .btn-gold {
       background: var(--gold); color: #0D1421; border: none; border-radius: 10px;
       padding: 10px 14px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
     }
-
-    /* Semana */
-    .week-strip {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 10px 6px; margin-bottom: 12px; text-align: center;
+    .btn-secondary {
+      width: 100%; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.18); color: var(--text);
+      padding: 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
     }
-    .w-day { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
-    .w-circle {
-      width: 22px; height: 22px; margin: 6px auto 0; border-radius: 50%;
-      background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center;
-      font-size: 0.72rem; color: transparent;
-    }
-    .w-day.done .w-circle { background: var(--green); color: #062112; font-weight: 900; }
-    .w-today-lbl { font-size: 0.7rem; color: var(--text); font-weight: 700; margin-top: 6px; }
 
     /* Grid Fichas A B C D */
     .section-title { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 2px 8px; }
@@ -148,60 +160,77 @@
     .bar-lbl { font-size: 0.62rem; color: var(--muted); margin-top: 4px; }
 
     /* ===== VIEW FICHA (EXECUÇÃO) ===== */
+    .ficha-sticky {
+      position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 30;
+      background: rgba(13, 20, 33, 0.94); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
     .ficha-topbar {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .back-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
       padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      flex-shrink: 0;
     }
+    .ficha-head-mid { flex: 1; min-width: 0; }
+    .ficha-head-name { font-size: 0.95rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ficha-head-prog { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
     .soft-toggle {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
       color: var(--muted); font-size: 0.78rem; font-weight: 700;
-      padding: 8px 12px; border-radius: 10px; cursor: pointer;
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; flex-shrink: 0;
     }
     .soft-toggle.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .progress-track {
+      height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08);
+      margin-top: 10px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--gold); border-radius: 99px; transition: width 0.3s ease; }
 
-    /* Player de Vídeo no Topo (Mudo por padrão) */
-    .video-stage {
-      position: relative; width: 100%; aspect-ratio: 16 / 9;
-      background: #000; border-radius: 14px; overflow: hidden;
-      border: 1px solid rgba(227, 181, 82, 0.35); margin-bottom: 12px;
-    }
-    .video-stage iframe { width: 100%; height: 100%; border: 0; }
-    .video-badge {
-      position: absolute; top: 8px; left: 8px; right: 8px; pointer-events: none;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .vid-pill {
-      background: rgba(13, 20, 33, 0.82); color: var(--gold); border: 1px solid rgba(227, 181, 82, 0.4);
-      padding: 4px 10px; border-radius: 99px; font-size: 0.7rem; font-weight: 800;
-    }
-    .sound-btn {
-      pointer-events: auto; background: rgba(13, 20, 33, 0.88); color: #fff;
-      border: 1px solid rgba(255,255,255,0.28); padding: 5px 10px; border-radius: 99px;
-      font-size: 0.72rem; font-weight: 700; cursor: pointer;
-    }
-
-    /* Cronômetro de Descanso Circular */
-    .rest-timer-banner {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #1C2940; border: 1px solid var(--gold); border-radius: 12px;
-      padding: 10px 14px; margin-bottom: 12px;
-    }
-    .rt-time { font-size: 1.5rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
-    .rt-skip {
-      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
-
-    /* Card de Exercício (Fontes e Botões Maiores) */
+    /* Card de Exercício */
     .ex-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      scroll-margin-top: 110px;
     }
     .ex-card.done { background: var(--surface-done); border-color: rgba(34, 197, 94, 0.45); }
+    .ex-card.active { border-color: rgba(227, 181, 82, 0.55); }
+
+    /* Vídeo dentro do bloco (sempre mudo ao nascer) */
+    .video-box {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #000; border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(227, 181, 82, 0.35); margin-bottom: 12px;
+    }
+    .video-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .video-thumb {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border: 0; padding: 0; cursor: pointer; background: #000;
+    }
+    .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.88; }
+    .play-badge {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 62px; height: 62px; border-radius: 50%;
+      background: rgba(13, 20, 33, 0.85); border: 2px solid var(--gold);
+      color: var(--gold); font-size: 1.5rem;
+      display: flex; align-items: center; justify-content: center; padding-left: 4px;
+    }
+    .vid-seal {
+      position: absolute; left: 8px; bottom: 8px; pointer-events: none;
+      background: rgba(13, 20, 33, 0.85); color: var(--gold);
+      border: 1px solid rgba(227, 181, 82, 0.4);
+      padding: 4px 10px; border-radius: 99px; font-size: 0.68rem; font-weight: 800;
+    }
+    .sound-btn {
+      position: absolute; right: 8px; bottom: 8px;
+      background: rgba(13, 20, 33, 0.9); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3); padding: 7px 12px; border-radius: 99px;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
+
     .ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
     .area-badge {
       display: inline-block; background: var(--blue-soft); color: var(--blue);
@@ -225,49 +254,109 @@
       border-left: 3px solid var(--blue); padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;
     }
 
-    /* Linhas de Série Grandes */
-    .series-row {
-      display: flex; justify-content: space-between; align-items: center;
+    /* Timer de permanência (exercício de tempo) */
+    .hold-timer {
+      display: flex; align-items: center; gap: 10px;
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
     }
-    .series-row.done { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); }
-    .series-info { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 800; }
-    .series-pill {
-      background: rgba(13, 20, 33, 0.65); border: 1px solid var(--border);
-      padding: 5px 10px; border-radius: 8px; font-size: 0.95rem; font-weight: 800; color: var(--text);
+    .hold-time { font-size: 1.6rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; min-width: 74px; }
+    .hold-btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text); padding: 9px 14px; border-radius: 9px;
+      font-size: 0.8rem; font-weight: 800; cursor: pointer;
     }
-    .check-big {
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 2.5px solid var(--muted); background: transparent;
-      color: transparent; font-size: 1.3rem; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .series-row.done .check-big { background: var(--green); border-color: var(--green); color: #052011; }
+    .hold-btn.main { background: var(--gold); color: #0D1421; border-color: var(--gold); }
 
-    .ex-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    /* Chips de série */
+    .series-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .chip {
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 10px 6px; color: var(--text);
+      text-align: center; cursor: pointer; min-height: 62px;
+    }
+    .chip .chip-s { display: block; font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .chip .chip-v { display: block; font-size: 1.05rem; font-weight: 900; margin-top: 2px; }
+    .chip.done { background: rgba(34, 197, 94, 0.16); border-color: var(--green); }
+    .chip.done .chip-s { color: #4ADE80; }
+    .chip-uni {
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 8px 6px; text-align: center;
+    }
+    .chip-uni.done { background: rgba(34, 197, 94, 0.16); border-color: var(--green); }
+    .chip-uni .chip-s { display: block; font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .chip-uni.done .chip-s { color: #4ADE80; }
+    .chip-uni .chip-v { display: block; font-size: 1rem; font-weight: 900; margin: 2px 0 6px; }
+    .side-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .side-btn {
+      background: rgba(13, 20, 33, 0.65); border: 1.5px solid var(--border);
+      color: var(--muted); border-radius: 8px; padding: 9px 0;
+      font-size: 0.85rem; font-weight: 900; cursor: pointer;
+    }
+    .side-btn.done { background: var(--green); border-color: var(--green); color: #052011; }
+
+    .btn-all-done {
+      width: 100%; background: var(--green-soft); border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #4ADE80; padding: 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    }
     .btn-outline {
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18);
       color: var(--text); padding: 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
     }
-    .btn-all-done {
-      background: var(--green-soft); border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #4ADE80; padding: 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+
+    /* Bloco concluído recolhido */
+    .ex-collapsed {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface-done); border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
+      scroll-margin-top: 110px;
+    }
+    .ex-collapsed img { width: 72px; height: 42px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    .ex-collapsed-mid { flex: 1; min-width: 0; }
+    .ex-collapsed-name { font-size: 0.9rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .done-seal { font-size: 0.7rem; font-weight: 800; color: #4ADE80; text-transform: uppercase; letter-spacing: 0.04em; }
+    .expand-btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text); padding: 8px 12px; border-radius: 9px;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Descanso flutuante */
+    .rest-pill {
+      position: fixed; left: 14px; right: 14px;
+      bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 45;
+      max-width: 460px; margin: 0 auto;
+      display: flex; align-items: center; gap: 10px;
+      background: #1C2940; border: 1px solid var(--gold); border-radius: 14px;
+      padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .rt-time { font-size: 1.5rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .rt-next { flex: 1; min-width: 0; font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .rt-next strong { display: block; color: var(--text); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rt-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
     }
 
     /* Rodapé Fixo */
     .footer-cta {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
-      background: linear-gradient(to top, var(--bg) 75%, rgba(13,20,33,0));
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 78%, rgba(13,20,33,0));
     }
     .cta-inner { max-width: 460px; margin: 0 auto; }
+    .footer-prog { text-align: center; font-size: 0.76rem; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
     .finish-btn {
       width: 100%; padding: 15px; border-radius: 12px; border: none;
       background: var(--gold); color: #0D1421; font-size: 0.98rem; font-weight: 900;
       letter-spacing: 0.02em; cursor: pointer;
     }
-    .finish-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .finish-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .finish-anyway {
+      display: block; margin: 8px auto 0; background: none; border: none;
+      color: var(--muted); font-size: 0.76rem; font-weight: 700;
+      text-decoration: underline; cursor: pointer; padding: 4px 8px;
+    }
 
     /* Modal Avaliação 1 a 10 */
     .modal-bg {
@@ -310,37 +399,38 @@
     <!-- ================= TELA INICIAL (HOME) ================= -->
     <div id="viewHome">
       <div class="profile-header">
-        <div class="profile-left">
-          <div class="avatar-wrap">
-            <img src="foto-reilly.jpg" alt="Reilly" onerror="this.remove(); this.parentElement.textContent='RL';" />
-          </div>
-          <div>
-            <div class="hello-name">Olá, Reilly Lopes</div>
-            <div class="app-sub">MOBILIDADE ARTICULAR</div>
-          </div>
+        <div class="avatar-wrap">
+          <img src="foto-reilly.jpg" alt="Reilly" onerror="this.remove(); this.parentElement.textContent='RL';" />
         </div>
-        <div class="streak-box">
-          <div class="streak-pill" id="streakPill">🔥 0 DIAS SEGUIDOS</div>
-          <div class="record-txt" id="recordTxt">Recorde: 0 dias</div>
+        <div>
+          <div class="hello-name">Olá, Reilly Lopes</div>
+          <div class="app-sub">MOBILIDADE ARTICULAR</div>
         </div>
       </div>
 
-      <!-- Destaque Sugestão do Dia -->
-      <div class="hero-card">
-        <div class="hero-top">
-          <div>
-            <div class="hero-label">Sugestão para hoje</div>
-            <div class="hero-title" id="heroTitle">Ficha A — Quadril & Tornozelo</div>
-            <div class="hero-sub">4 exercícios • 3 séries cada (~4 min)</div>
-          </div>
+      <!-- Sequência em semanas ativas -->
+      <div class="weeks-card">
+        <div class="weeks-main">
+          <span class="weeks-num" id="weeksNum">0</span>
+          <span class="weeks-label" id="weeksLabel">semanas ativas em sequência</span>
         </div>
-        <button class="btn-gold" style="width:100%;" onclick="abrirFicha(state.proximaFicha)">
+        <div class="weeks-rule">Semana ativa: pelo menos 3 dias com registro, de segunda a domingo.</div>
+        <div class="weeks-progress">
+          <span class="weeks-progress-txt" id="weeksProgressTxt">esta semana: 0 de 3 dias</span>
+          <div class="week-dots" id="weekDots"></div>
+        </div>
+        <span class="weeks-guaranteed hidden" id="weeksGuaranteed">✓ semana garantida</span>
+      </div>
+
+      <!-- Destaque: sugestão do dia ou feito hoje -->
+      <div class="hero-card" id="heroCard">
+        <div class="hero-label" id="heroLabel">Sugestão para hoje</div>
+        <div class="hero-title" id="heroTitle">Ficha A — Quadril &amp; Tornozelo</div>
+        <div class="hero-sub" id="heroSub">4 exercícios • 3 séries cada (~12 min)</div>
+        <button class="btn-gold" id="heroBtn" style="width:100%;" onclick="abrirFicha(state.proximaFicha)">
           ▶ Iniciar Treino Sugerido
         </button>
       </div>
-
-      <!-- Barra Semanal -->
-      <div class="week-strip" id="weekStrip"></div>
 
       <!-- Botões das Fichas -->
       <div class="section-title">Escolher Ficha</div>
@@ -368,32 +458,16 @@
 
     <!-- ================= TELA FICHA (EXECUÇÃO) ================= -->
     <div id="viewFicha" class="hidden">
-      <div class="ficha-topbar">
-        <button class="back-btn" onclick="voltarHome()">← Início</button>
-        <button class="soft-toggle" id="softBtn" onclick="toggleModoSuave()">🛡️ Modo Suave: OFF</button>
-      </div>
-
-      <!-- Vídeo no Topo (Mudo por padrão) -->
-      <div class="video-stage" id="videoStage">
-        <iframe id="videoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-        <div class="video-badge">
-          <span class="vid-pill" id="vidLabel">Execução do exercício</span>
-          <button class="sound-btn" id="soundBtn" onclick="alternarSomVideo()">🔇 Ativar som</button>
+      <div class="ficha-sticky">
+        <div class="ficha-topbar">
+          <button class="back-btn" onclick="voltarHome()" aria-label="Voltar ao início">← Início</button>
+          <div class="ficha-head-mid">
+            <div class="ficha-head-name" id="fichaNomeTopo">Ficha A</div>
+            <div class="ficha-head-prog" id="fichaProgTopo">0 de 12 séries</div>
+          </div>
+          <button class="soft-toggle" id="softBtn" onclick="toggleModoSuave()" aria-label="Alternar modo suave">🛡️ Suave: OFF</button>
         </div>
-      </div>
-
-      <!-- Cronômetro de Descanso Regressivo -->
-      <div class="rest-timer-banner hidden" id="restBanner">
-        <div>
-          <div style="font-size:0.72rem; color:var(--muted); font-weight:700; text-transform:uppercase;">Descanso entre séries</div>
-          <div class="rt-time" id="rtTime">00:30</div>
-        </div>
-        <button class="rt-skip" onclick="pararDescanso()">Pular</button>
-      </div>
-
-      <div id="fichaHeaderInfo" style="margin-bottom:10px;">
-        <div style="font-size:1.15rem; font-weight:900;" id="fichaNomeTopo">Ficha A</div>
-        <div style="font-size:0.8rem; color:var(--muted);" id="fichaProgTopo">0% concluído</div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
       </div>
 
       <div id="listaExercicios"></div>
@@ -401,7 +475,7 @@
 
     <!-- ================= TELA HISTÓRICO ================= -->
     <div id="viewHistorico" class="hidden">
-      <div class="ficha-topbar">
+      <div class="ficha-topbar" style="margin-bottom:10px;">
         <button class="back-btn" onclick="voltarHome()">← Início</button>
         <span style="font-weight:800; font-size:0.95rem;">Histórico de Sessões</span>
       </div>
@@ -409,12 +483,22 @@
     </div>
   </div>
 
+  <!-- Descanso flutuante (visível de qualquer ponto da rolagem) -->
+  <div class="rest-pill hidden" id="restPill" role="timer" aria-label="Descanso entre séries">
+    <div class="rt-time" id="rtTime">00:30</div>
+    <div class="rt-next">Descanso<strong id="rtNext">Próxima série</strong></div>
+    <button class="rt-btn" onclick="adicionarDescanso(15)" aria-label="Adicionar 15 segundos de descanso">+15s</button>
+    <button class="rt-btn" onclick="pararDescanso()" aria-label="Pular descanso">Pular</button>
+  </div>
+
   <!-- Rodapé Fixo (Apenas na Ficha) -->
   <div class="footer-cta hidden" id="footerCta">
     <div class="cta-inner">
-      <button class="finish-btn" id="finishBtn" onclick="abrirModalAvaliacao('TREINO')">
+      <div class="footer-prog" id="footerProg">0 de 12 séries concluídas</div>
+      <button class="finish-btn" id="finishBtn" onclick="abrirModalAvaliacao('TREINO')" disabled>
         ✓ CONCLUIR TREINO
       </button>
+      <button class="finish-anyway" id="finishAnywayBtn" onclick="abrirModalAvaliacao('TREINO')">concluir mesmo assim</button>
     </div>
   </div>
 
@@ -435,19 +519,24 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycby46szG52f5U6QUGUilkQj8ptK1jJbamKHfATzlXV4kWZUshIUXur2CtEksd36tZuqg2w/exec';
     const KEY_CACHE = 'mobilidade_pwa_cache_v2';
     const KEY_QUEUE = 'mobilidade_pwa_queue_v2';
+    const KEY_SESSAO = 'mobilidade_pwa_sessao_v1';
     const DESCANSO_PADRAO_SEG = 30;
+    const MIN_DIAS_SEMANA_ATIVA = 3;
 
     let cache = { fichas: null, historico: [] };
     let queue = [];
     let state = null;
     let fichaAtual = 'A';
     let modoSuave = false;
-    let seriesFeitas = {}; // { EX01: [true, false, false] }
+    // seriesFeitas: { EX01: [ {e:true,d:true}, ... ] } — bilateral mantém e=d
+    let seriesFeitas = {};
+    let expandidos = new Set(); // exercícios concluídos expandidos manualmente
     let inicioSessao = Date.now();
-    let activeVideoYtId = '';
+    let activeVideoExId = null; // único iframe vivo
     let videoMudo = true;
     let restInterval = null;
     let restLeft = 0;
+    let holdTimers = {}; // { exId: { left, total, interval } }
     let notaSel = 5;
     let tipoRegistroAtual = 'TREINO';
 
@@ -458,6 +547,12 @@
 
     window.addEventListener('online', () => { atualizarStatusRede(); sincronizarTudo(false); });
     window.addEventListener('offline', atualizarStatusRede);
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
 
     function atualizarStatusRede() {
       const online = navigator.onLine;
@@ -486,15 +581,55 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function bip() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = 880; gain.gain.value = 0.14;
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); setTimeout(() => osc.stop(), 180);
-      } catch (e) {}
+    function parseDataLocal(ds) {
+      const p = String(ds).split('-').map(Number);
+      return new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+    }
+
+    // Segunda-feira da semana de uma data (Date local ao meio-dia)
+    function inicioSemana(d) {
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0);
+      const dow = x.getDay(); // 0=dom ... 6=sáb
+      const diff = (dow + 6) % 7; // dias desde segunda
+      x.setDate(x.getDate() - diff);
+      return x;
+    }
+
+    // Sequência de semanas ativas: semana ativa = >= 3 dias distintos com registro (seg–dom).
+    // A semana atual em andamento não quebra a sequência antes de fechar.
+    function calcularSemanasAtivas(datasSet, hoje) {
+      const porSemana = new Map(); // chave: segunda (yyyy-mm-dd) -> Set de datas
+      datasSet.forEach(ds => {
+        const seg = formatarDataLocal(inicioSemana(parseDataLocal(ds)));
+        if (!porSemana.has(seg)) porSemana.set(seg, new Set());
+        porSemana.get(seg).add(ds);
+      });
+      const segAtual = inicioSemana(hoje);
+      const diasSemanaAtual = porSemana.has(formatarDataLocal(segAtual))
+        ? porSemana.get(formatarDataLocal(segAtual)).size : 0;
+      const semanaAtualGarantida = diasSemanaAtual >= MIN_DIAS_SEMANA_ATIVA;
+
+      let cursor = new Date(segAtual);
+      if (!semanaAtualGarantida) cursor.setDate(cursor.getDate() - 7);
+      let sequencia = 0;
+      while (true) {
+        const set = porSemana.get(formatarDataLocal(cursor));
+        if (set && set.size >= MIN_DIAS_SEMANA_ATIVA) {
+          sequencia++;
+          cursor.setDate(cursor.getDate() - 7);
+        } else break;
+      }
+      return { sequencia, diasSemanaAtual, semanaAtualGarantida };
+    }
+
+    function medianaDuracaoMin(historico) {
+      const durs = historico
+        .filter(h => h.tipo !== 'DESCANSO' && Number(h.duracaoSeg) > 0)
+        .map(h => Number(h.duracaoSeg)).sort((a, b) => a - b);
+      if (durs.length < 3) return 12;
+      const meio = Math.floor(durs.length / 2);
+      const med = durs.length % 2 ? durs[meio] : (durs[meio - 1] + durs[meio]) / 2;
+      return Math.max(1, Math.round(med / 60));
     }
 
     function calcularEstado(fichas, histBase, fila) {
@@ -513,60 +648,76 @@
 
       const hoje = new Date();
       const hojeStr = formatarDataLocal(hoje);
-      const ontem = new Date(hoje.getTime() - 86400000);
-      let streakAtual = 0;
-      let cursor = datasSet.has(hojeStr) ? hoje : (datasSet.has(formatarDataLocal(ontem)) ? ontem : null);
-      while (cursor && datasSet.has(formatarDataLocal(cursor))) {
-        streakAtual++;
-        cursor = new Date(cursor.getTime() - 86400000);
-      }
+      const semanas = calcularSemanasAtivas(datasSet, hoje);
 
-      const datasOrd = Array.from(datasSet).sort();
-      let recorde = 0, temp = 0, prev = null;
-      datasOrd.forEach(ds => {
-        const t = new Date(ds + 'T12:00:00Z').getTime();
-        temp = (prev && Math.round((t - prev) / 86400000) === 1) ? temp + 1 : 1;
-        if (temp > recorde) recorde = temp;
-        prev = t;
+      // Pontinhos seg–dom da semana atual
+      const seg = inicioSemana(hoje);
+      const siglas = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+      const diasSemana = siglas.map((sigla, i) => {
+        const d = new Date(seg); d.setDate(d.getDate() + i);
+        const ds = formatarDataLocal(d);
+        return { sigla, feito: datasSet.has(ds), hoje: ds === hojeStr };
       });
 
-      const diasSigla = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-      const semana = [];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(hoje.getTime() - i * 86400000);
-        const ds = formatarDataLocal(d);
-        semana.push({ sigla: diasSigla[d.getDay()], feito: datasSet.has(ds), hoje: i === 0 });
-      }
+      const registrosHoje = historico.filter(h => h.data === hojeStr);
+      const registroHoje = registrosHoje.length ? registrosHoje[registrosHoje.length - 1] : null;
 
-      return { fichas, historico, proximaFicha, streakAtual, recorde, semana };
+      return {
+        fichas, historico, proximaFicha, semanas, diasSemana,
+        registroHoje, estimativaMin: medianaDuracaoMin(historico)
+      };
     }
 
     function renderHome() {
       if (!cache.fichas) return;
       state = calcularEstado(cache.fichas, cache.historico, queue);
 
-      document.getElementById('streakPill').textContent = `🔥 ${state.streakAtual} ${state.streakAtual === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS'}`;
-      document.getElementById('recordTxt').textContent = `Recorde: ${state.recorde} dias`;
+      // Semanas ativas
+      const seq = state.semanas.sequencia;
+      document.getElementById('weeksNum').textContent = seq;
+      document.getElementById('weeksLabel').textContent =
+        seq === 1 ? 'semana ativa em sequência' : 'semanas ativas em sequência';
+      document.getElementById('weeksProgressTxt').textContent =
+        `esta semana: ${state.semanas.diasSemanaAtual} de ${MIN_DIAS_SEMANA_ATIVA} dias`;
+      document.getElementById('weekDots').innerHTML = state.diasSemana.map(d =>
+        `<span class="w-dot ${d.feito ? 'done' : ''} ${d.hoje ? 'today' : ''}" title="${d.sigla}">${d.feito ? '✓' : d.sigla}</span>`
+      ).join('');
+      document.getElementById('weeksGuaranteed').classList.toggle('hidden', !state.semanas.semanaAtualGarantida);
 
+      // Hero: feito hoje ou sugestão
       const sug = state.proximaFicha;
       const fSug = state.fichas[sug];
-      document.getElementById('heroTitle').textContent = `Ficha ${sug} — ${fSug ? fSug.titulo : ''}`;
-
-      document.getElementById('weekStrip').innerHTML = state.semana.map(d => `
-        <div class="w-day ${d.feito ? 'done' : ''}">
-          <div>${d.sigla}</div>
-          ${d.hoje && !d.feito ? `<div class="w-today-lbl">Hoje</div>` : `<div class="w-circle">✓</div>`}
-        </div>
-      `).join('');
+      const heroCard = document.getElementById('heroCard');
+      const heroBtn = document.getElementById('heroBtn');
+      if (state.registroHoje) {
+        const r = state.registroHoje;
+        heroCard.classList.add('done-today');
+        document.getElementById('heroLabel').textContent = '✓ Feito hoje';
+        document.getElementById('heroTitle').textContent = r.tipo === 'DESCANSO'
+          ? 'Descanso articular'
+          : `Ficha ${r.ficha} — ${state.fichas[r.ficha] ? state.fichas[r.ficha].titulo : ''}`;
+        document.getElementById('heroSub').textContent =
+          `Próxima sugestão: Ficha ${sug} — ${fSug ? fSug.titulo : ''} (~${state.estimativaMin} min)`;
+        heroBtn.textContent = `▶ Fazer a Ficha ${sug} mesmo assim`;
+        heroBtn.className = 'btn-secondary';
+      } else {
+        heroCard.classList.remove('done-today');
+        document.getElementById('heroLabel').textContent = 'Sugestão para hoje';
+        document.getElementById('heroTitle').textContent = `Ficha ${sug} — ${fSug ? fSug.titulo : ''}`;
+        document.getElementById('heroSub').textContent =
+          `${fSug ? fSug.itens.length : 4} exercícios • 3 séries cada (~${state.estimativaMin} min)`;
+        heroBtn.textContent = '▶ Iniciar Treino Sugerido';
+        heroBtn.className = 'btn-gold';
+      }
 
       document.getElementById('fichasGrid').innerHTML = ['A', 'B', 'C', 'D'].map(l => {
         const f = state.fichas[l];
         const isSug = l === sug;
         return `
-          <button class="ficha-tile ${isSug ? 'suggested' : ''}" onclick="abrirFicha('${l}')">
+          <button class="ficha-tile ${isSug ? 'suggested' : ''}" data-abrir-ficha="${l}" aria-label="Abrir Ficha ${l}">
             ${isSug ? `<span class="tile-badge">SUGESTÃO</span>` : ''}
             <div class="tile-letter">${l}</div>
-            <div class="tile-name">${f ? f.titulo : 'Ficha ' + l}</div>
+            <div class="tile-name">${esc(f ? f.titulo : 'Ficha ' + l)}</div>
             <div class="tile-meta">${f ? f.itens.length : 0} exercícios • 3 séries</div>
           </button>
         `;
@@ -604,9 +755,49 @@
       }).join('');
     }
 
+    // ===== Sessão em andamento (persistida) =====
+    function salvarSessao() {
+      try {
+        localStorage.setItem(KEY_SESSAO, JSON.stringify({
+          ficha: fichaAtual,
+          data: formatarDataLocal(new Date()),
+          seriesFeitas, modoSuave, inicioSessao
+        }));
+      } catch (e) {}
+    }
+
+    function lerSessao() {
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY_SESSAO) || 'null');
+        if (!s || s.data !== formatarDataLocal(new Date())) return null;
+        return s;
+      } catch (e) { return null; }
+    }
+
+    function limparSessao() {
+      try { localStorage.removeItem(KEY_SESSAO); } catch (e) {}
+    }
+
+    function serieCompleta(s) { return !!(s && s.e && s.d); }
+    function exercicioCompleto(exId) {
+      const arr = seriesFeitas[exId] || [];
+      return arr.length > 0 && arr.every(serieCompleta);
+    }
+    function progressoAtual() {
+      const f = state.fichas[fichaAtual];
+      let total = 0, feitas = 0;
+      f.itens.forEach(ex => {
+        const arr = seriesFeitas[ex.id] || [];
+        total += arr.length;
+        feitas += arr.filter(serieCompleta).length;
+      });
+      return { total, feitas };
+    }
+
     function voltarHome() {
       pararDescanso();
-      document.getElementById('videoFrame').src = '';
+      pararTodosHold();
+      activeVideoExId = null;
       document.getElementById('viewHome').classList.remove('hidden');
       document.getElementById('viewFicha').classList.add('hidden');
       document.getElementById('viewHistorico').classList.add('hidden');
@@ -628,168 +819,346 @@
       }
       wrap.innerHTML = rec.map(h => {
         const isRest = h.tipo === 'DESCANSO';
-        const dBR = h.data.split('-').reverse().join('/');
-        const dif = h.dificuldade ? ` • Dificuldade: ${h.dificuldade}/10` : '';
+        const dBR = String(h.data).split('-').reverse().join('/');
+        const dif = h.dificuldade ? ` • Dificuldade: ${esc(h.dificuldade)}/10` : '';
         return `
           <div class="hist-item">
             <div>
-              <div style="font-weight:700; font-size:0.9rem;">${dBR} <span style="color:var(--muted); font-weight:400;">• ${h.hora}</span></div>
+              <div style="font-weight:700; font-size:0.9rem;">${esc(dBR)} <span style="color:var(--muted); font-weight:400;">• ${esc(h.hora)}</span></div>
               <div style="font-size:0.78rem; color:var(--muted);">${isRest ? 'Dia de descanso' : Math.round(h.duracaoSeg / 60) + ' min'}${dif}</div>
             </div>
-            <div class="hist-badge ${isRest ? 'rest' : ''}">${isRest ? 'Descanso' : 'Ficha ' + h.ficha}</div>
+            <div class="hist-badge ${isRest ? 'rest' : ''}">${isRest ? 'Descanso' : 'Ficha ' + esc(h.ficha)}</div>
           </div>
         `;
       }).join('');
     }
 
     function abrirFicha(letra) {
+      if (!state || !state.fichas[letra]) return;
       fichaAtual = letra;
-      inicioSessao = Date.now();
-      seriesFeitas = {};
       const f = state.fichas[letra];
-      if (!f) return;
+      expandidos = new Set();
+      pararTodosHold();
+      holdTimers = {};
 
-      f.itens.forEach(ex => {
-        seriesFeitas[ex.id] = Array(ex.series || 3).fill(false);
-      });
+      const sessao = lerSessao();
+      if (sessao && sessao.ficha === letra && sessao.seriesFeitas) {
+        // Retoma de onde parou (mesma ficha, mesmo dia)
+        seriesFeitas = {};
+        f.itens.forEach(ex => {
+          const salvo = sessao.seriesFeitas[ex.id];
+          seriesFeitas[ex.id] = Array.from({ length: ex.series || 3 }, (_, i) =>
+            salvo && salvo[i] ? { e: !!salvo[i].e, d: !!salvo[i].d } : { e: false, d: false });
+        });
+        modoSuave = !!sessao.modoSuave;
+        inicioSessao = sessao.inicioSessao || Date.now();
+      } else {
+        seriesFeitas = {};
+        f.itens.forEach(ex => {
+          seriesFeitas[ex.id] = Array.from({ length: ex.series || 3 }, () => ({ e: false, d: false }));
+        });
+        inicioSessao = Date.now();
+      }
+      atualizarBotaoSuave();
+      salvarSessao();
+
+      // Primeiro exercício incompleto já nasce com vídeo mudo carregado
+      const primeiro = f.itens.find(ex => !exercicioCompleto(ex.id)) || f.itens[0];
+      activeVideoExId = primeiro ? primeiro.id : null;
+      videoMudo = true;
 
       document.getElementById('viewHome').classList.add('hidden');
       document.getElementById('viewHistorico').classList.add('hidden');
       document.getElementById('viewFicha').classList.remove('hidden');
       document.getElementById('footerCta').classList.remove('hidden');
       document.getElementById('fichaNomeTopo').textContent = `Ficha ${letra} — ${f.titulo}`;
+      renderListaExercicios();
+      window.scrollTo({ top: 0 });
+    }
 
-      if (f.itens[0] && f.itens[0].youtubeId) {
-        carregarVideo(f.itens[0].youtubeId, f.itens[0].nome);
-      }
+    function urlEmbed(ytId) {
+      return `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${encodeURIComponent(ytId)}&rel=0&modestbranding=1&enablejsapi=1`;
+    }
+
+    function ativarVideo(exId) {
+      activeVideoExId = exId;
+      videoMudo = true; // novo bloco sempre nasce mudo
       renderListaExercicios();
     }
 
-    function carregarVideo(ytId, nomeEx) {
-      activeVideoYtId = ytId;
-      videoMudo = true;
-      document.getElementById('vidLabel').textContent = nomeEx;
-      document.getElementById('soundBtn').textContent = '🔇 Ativar som';
-      document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&rel=0&modestbranding=1&playsinline=1`;
+    function alternarSomVideo() {
+      const frame = document.getElementById('videoFrameAtivo');
+      if (!frame || !frame.contentWindow) return;
+      videoMudo = !videoMudo;
+      frame.contentWindow.postMessage(JSON.stringify({
+        event: 'command',
+        func: videoMudo ? 'mute' : 'unMute',
+        args: []
+      }), 'https://www.youtube.com');
+      const btn = document.getElementById('soundBtnAtivo');
+      if (btn) {
+        btn.textContent = videoMudo ? '🔇 Ativar som' : '🔊 Silenciar';
+        btn.setAttribute('aria-label', videoMudo ? 'Ativar som do vídeo' : 'Silenciar vídeo');
+      }
     }
 
-    function alternarSomVideo() {
-      if (!activeVideoYtId) return;
-      videoMudo = !videoMudo;
-      document.getElementById('soundBtn').textContent = videoMudo ? '🔇 Ativar som' : '🔊 Som ativo';
-      document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${activeVideoYtId}?autoplay=1&mute=${videoMudo ? 1 : 0}&rel=0&modestbranding=1&playsinline=1`;
+    function atualizarBotaoSuave() {
+      const btn = document.getElementById('softBtn');
+      btn.classList.toggle('on', modoSuave);
+      btn.textContent = modoSuave ? '🛡️ Suave: ON' : '🛡️ Suave: OFF';
     }
 
     function toggleModoSuave() {
       modoSuave = !modoSuave;
-      const btn = document.getElementById('softBtn');
-      btn.classList.toggle('on', modoSuave);
-      btn.textContent = modoSuave ? '🛡️ Modo Suave: ON' : '🛡️ Modo Suave: OFF';
+      atualizarBotaoSuave();
+      salvarSessao();
       renderListaExercicios();
+    }
+
+    function valorExibido(ex) {
+      return modoSuave ? Math.max(1, Math.round(ex.valor * 0.8)) : ex.valor;
     }
 
     function renderListaExercicios() {
       const f = state.fichas[fichaAtual];
-      let totalSeries = 0, feitasTotal = 0;
 
       document.getElementById('listaExercicios').innerHTML = f.itens.map((ex, idx) => {
         const arr = seriesFeitas[ex.id] || [];
-        const exFeitas = arr.filter(Boolean).length;
-        const exDone = exFeitas === arr.length;
-        totalSeries += arr.length;
-        feitasTotal += exFeitas;
-
-        const valBase = ex.valor;
-        const valExib = modoSuave ? Math.max(1, Math.round(valBase * 0.8)) : valBase;
+        const exFeitas = arr.filter(serieCompleta).length;
+        const exDone = exercicioCompleto(ex.id);
+        const unilateral = String(ex.lado || '').toUpperCase() === 'UNILATERAL';
+        const valExib = valorExibido(ex);
         const unitTxt = ex.tipo === 'TEMPO' ? 'SEGUNDOS' : 'REPETIÇÕES';
+        const unitCurta = ex.tipo === 'TEMPO' ? 's' : 'reps';
 
-        const rowsHtml = arr.map((ok, sIdx) => `
-          <div class="series-row ${ok ? 'done' : ''}">
-            <div class="series-info">
-              <span style="color:var(--muted);">S${sIdx + 1}</span>
-              <span class="series-pill">${valExib} ${ex.tipo === 'TEMPO' ? 's' : 'reps'}</span>
-              <span style="font-size:0.78rem; color:var(--muted);">${ex.lado}</span>
+        if (exDone && !expandidos.has(ex.id)) {
+          return `
+            <div class="ex-collapsed" id="card-${esc(ex.id)}">
+              <img src="https://i.ytimg.com/vi/${encodeURIComponent(ex.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
+              <div class="ex-collapsed-mid">
+                <div class="ex-collapsed-name">${idx + 1}. ${esc(ex.nome)}</div>
+                <div class="done-seal">✓ Concluído · ${exFeitas}/${arr.length} séries</div>
+              </div>
+              <button class="expand-btn" data-expandir="${esc(ex.id)}" aria-label="Expandir ${esc(ex.nome)} para revisar">Expandir</button>
             </div>
-            <button class="check-big" onclick="toggleSerie('${ex.id}', ${sIdx}, '${ex.youtubeId}', '${ex.nome.replace(/'/g, '')}')">✓</button>
-          </div>
-        `).join('');
+          `;
+        }
+
+        const isActive = activeVideoExId === ex.id;
+        const videoHtml = isActive ? `
+          <div class="video-box">
+            <iframe id="videoFrameAtivo" src="${urlEmbed(ex.youtubeId)}"
+              title="Vídeo de execução: ${esc(ex.nome)}"
+              allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            <span class="vid-seal">sem som · sua música continua</span>
+            <button class="sound-btn" id="soundBtnAtivo" data-som="1"
+              aria-label="${videoMudo ? 'Ativar som do vídeo' : 'Silenciar vídeo'}">${videoMudo ? '🔇 Ativar som' : '🔊 Silenciar'}</button>
+          </div>` : `
+          <div class="video-box">
+            <button class="video-thumb" data-video="${esc(ex.id)}" aria-label="Ver vídeo de ${esc(ex.nome)} (sem som)">
+              <img src="https://i.ytimg.com/vi/${encodeURIComponent(ex.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
+              <span class="play-badge">▶</span>
+              <span class="vid-seal">sem som · sua música continua</span>
+            </button>
+          </div>`;
+
+        const hold = holdTimers[ex.id];
+        const holdHtml = ex.tipo === 'TEMPO' ? `
+          <div class="hold-timer">
+            <div class="hold-time" id="holdTime-${esc(ex.id)}">${formatarTempo(hold ? hold.left : valExib)}</div>
+            <button class="hold-btn main" data-hold-toggle="${esc(ex.id)}" aria-label="Iniciar ou pausar timer de permanência de ${esc(ex.nome)}">${hold && hold.interval ? 'Pausar' : 'Iniciar'}</button>
+            <button class="hold-btn" data-hold-reset="${esc(ex.id)}" aria-label="Reiniciar timer de permanência">Reiniciar</button>
+          </div>` : '';
+
+        const chipsHtml = arr.map((s, sIdx) => {
+          const completa = serieCompleta(s);
+          if (unilateral) {
+            return `
+              <div class="chip-uni ${completa ? 'done' : ''}">
+                <span class="chip-s">S${sIdx + 1}${completa ? ' ✓' : ''}</span>
+                <span class="chip-v">${valExib} ${unitCurta}</span>
+                <div class="side-row">
+                  <button class="side-btn ${s.e ? 'done' : ''}" data-serie="${esc(ex.id)}" data-idx="${sIdx}" data-lado="e"
+                    aria-label="Série ${sIdx + 1} lado esquerdo de ${esc(ex.nome)}" aria-pressed="${!!s.e}">E</button>
+                  <button class="side-btn ${s.d ? 'done' : ''}" data-serie="${esc(ex.id)}" data-idx="${sIdx}" data-lado="d"
+                    aria-label="Série ${sIdx + 1} lado direito de ${esc(ex.nome)}" aria-pressed="${!!s.d}">D</button>
+                </div>
+              </div>`;
+          }
+          return `
+            <button class="chip ${completa ? 'done' : ''}" data-serie="${esc(ex.id)}" data-idx="${sIdx}" data-lado="ambos"
+              aria-label="Série ${sIdx + 1} de ${esc(ex.nome)}" aria-pressed="${completa}">
+              <span class="chip-s">S${sIdx + 1}${completa ? ' ✓' : ''}</span>
+              <span class="chip-v">${valExib} ${unitCurta}</span>
+            </button>`;
+        }).join('');
 
         return `
-          <div class="ex-card ${exDone ? 'done' : ''}">
+          <div class="ex-card ${exDone ? 'done' : ''} ${isActive ? 'active' : ''}" id="card-${esc(ex.id)}">
+            ${videoHtml}
             <div class="ex-head">
               <div>
-                <span class="area-badge">${ex.regiao}</span>
-                <span class="lado-badge">${ex.lado}</span>
+                <span class="area-badge">${esc(ex.regiao)}</span>
+                <span class="lado-badge">${unilateral ? 'Unilateral · por lado' : esc(ex.lado)}</span>
               </div>
               <span style="font-size:0.8rem; font-weight:800; color:${exDone ? 'var(--green)' : 'var(--muted)'};">${exFeitas}/${arr.length}</span>
             </div>
-            <div class="ex-title">${idx + 1}. ${ex.nome}</div>
-            <div class="ex-big-meta">${valExib} <span class="ex-big-unit">${unitTxt}</span></div>
-            <div class="ex-desc">${ex.instrucao}</div>
-            ${modoSuave ? `<div class="ex-soft-tip">🛡️ ${ex.dicaSuave}</div>` : ''}
-            ${rowsHtml}
-            <div class="ex-footer">
-              <button class="btn-outline" onclick="carregarVideo('${ex.youtubeId}', '${ex.nome.replace(/'/g, '')}'); window.scrollTo({top:0, behavior:'smooth'});">🎬 Ver Vídeo</button>
-              <button class="btn-all-done" onclick="concluirTodasSeries('${ex.id}')">✓ Concluir todas</button>
-            </div>
+            <div class="ex-title">${idx + 1}. ${esc(ex.nome)}</div>
+            <div class="ex-big-meta">${valExib} <span class="ex-big-unit">${unitTxt}${unilateral ? ' por lado' : ''}</span></div>
+            <div class="ex-desc">${esc(ex.instrucao)}</div>
+            ${modoSuave && ex.dicaSuave ? `<div class="ex-soft-tip">🛡️ ${esc(ex.dicaSuave)}</div>` : ''}
+            ${holdHtml}
+            <div class="series-chips">${chipsHtml}</div>
+            ${exDone
+              ? `<button class="btn-outline" style="width:100%;" data-recolher="${esc(ex.id)}">Recolher exercício</button>`
+              : `<button class="btn-all-done" data-todas="${esc(ex.id)}">✓ Concluir todas as séries</button>`}
           </div>
         `;
       }).join('');
 
-      const pct = totalSeries ? Math.round((feitasTotal / totalSeries) * 100) : 0;
-      document.getElementById('fichaProgTopo').textContent = `${feitasTotal} de ${totalSeries} séries concluídas (${pct}%)`;
+      atualizarProgresso();
     }
 
-    function toggleSerie(exId, sIdx, ytId, nomeEx) {
-      const arr = seriesFeitas[exId];
-      const estavaFeita = arr[sIdx];
-      arr[sIdx] = !estavaFeita;
-      if (!estavaFeita) {
-        bip();
-        iniciarDescanso(DESCANSO_PADRAO_SEG);
-        if (ytId && activeVideoYtId !== ytId) carregarVideo(ytId, nomeEx);
+    function atualizarProgresso() {
+      const { total, feitas } = progressoAtual();
+      const pct = total ? Math.round((feitas / total) * 100) : 0;
+      document.getElementById('fichaProgTopo').textContent = `${feitas} de ${total} séries · ${pct}%`;
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('footerProg').textContent = `${feitas} de ${total} séries concluídas`;
+      const tudoFeito = total > 0 && feitas === total;
+      document.getElementById('finishBtn').disabled = !tudoFeito;
+      document.getElementById('finishAnywayBtn').classList.toggle('hidden', tudoFeito);
+    }
+
+    function proximaPendente() {
+      const f = state.fichas[fichaAtual];
+      for (const ex of f.itens) {
+        const arr = seriesFeitas[ex.id] || [];
+        for (let i = 0; i < arr.length; i++) {
+          if (!serieCompleta(arr[i])) return { ex, serieIdx: i };
+        }
       }
-      renderListaExercicios();
-      checarConclusaoAutomatica();
+      return null;
+    }
+
+    // Depois de marcar: descanso (se não for a última do treino), avanço automático, modal.
+    function aposMarcar(exId, completouExercicio) {
+      salvarSessao();
+      const pendente = proximaPendente();
+      if (!pendente) {
+        pararDescanso();
+        renderListaExercicios();
+        setTimeout(() => abrirModalAvaliacao('TREINO'), 350);
+        return;
+      }
+      if (completouExercicio) {
+        expandidos.delete(exId);
+        activeVideoExId = pendente.ex.id;
+        videoMudo = true;
+        renderListaExercicios();
+        const card = document.getElementById('card-' + pendente.ex.id);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        renderListaExercicios();
+      }
+      iniciarDescanso(DESCANSO_PADRAO_SEG, pendente);
+    }
+
+    function toggleSerie(exId, sIdx, lado) {
+      const s = seriesFeitas[exId][sIdx];
+      const estavaCompleta = serieCompleta(s);
+      if (lado === 'ambos') {
+        const novo = !estavaCompleta;
+        s.e = novo; s.d = novo;
+      } else {
+        s[lado] = !s[lado];
+      }
+      const ficouCompleta = serieCompleta(s);
+      if (ficouCompleta && !estavaCompleta) {
+        aposMarcar(exId, exercicioCompleto(exId));
+      } else {
+        salvarSessao();
+        renderListaExercicios();
+      }
     }
 
     function concluirTodasSeries(exId) {
-      seriesFeitas[exId] = seriesFeitas[exId].map(() => true);
-      bip();
-      renderListaExercicios();
-      checarConclusaoAutomatica();
+      seriesFeitas[exId] = seriesFeitas[exId].map(() => ({ e: true, d: true }));
+      aposMarcar(exId, true);
     }
 
-    function checarConclusaoAutomatica() {
-      const tudoFeito = Object.values(seriesFeitas).every(arr => arr.every(Boolean));
-      if (tudoFeito) {
-        setTimeout(() => abrirModalAvaliacao('TREINO'), 350);
+    // ===== Timer de permanência (sem som) =====
+    function formatarTempo(seg) {
+      seg = Math.max(0, seg);
+      return `${String(Math.floor(seg / 60)).padStart(2, '0')}:${String(seg % 60).padStart(2, '0')}`;
+    }
+
+    function toggleHold(exId) {
+      const ex = state.fichas[fichaAtual].itens.find(i => i.id === exId);
+      if (!ex) return;
+      let hold = holdTimers[exId];
+      if (!hold) hold = holdTimers[exId] = { left: valorExibido(ex), interval: null };
+      if (hold.interval) {
+        clearInterval(hold.interval);
+        hold.interval = null;
+      } else {
+        if (hold.left <= 0) hold.left = valorExibido(ex);
+        hold.interval = setInterval(() => {
+          hold.left--;
+          const el = document.getElementById('holdTime-' + exId);
+          if (el) el.textContent = formatarTempo(hold.left);
+          if (hold.left <= 0) {
+            clearInterval(hold.interval);
+            hold.interval = null;
+            renderListaExercicios();
+          }
+        }, 1000);
       }
+      renderListaExercicios();
     }
 
-    function iniciarDescanso(seg) {
+    function resetHold(exId) {
+      const ex = state.fichas[fichaAtual].itens.find(i => i.id === exId);
+      const hold = holdTimers[exId];
+      if (hold && hold.interval) clearInterval(hold.interval);
+      holdTimers[exId] = { left: ex ? valorExibido(ex) : 0, interval: null };
+      renderListaExercicios();
+    }
+
+    function pararTodosHold() {
+      Object.values(holdTimers).forEach(h => { if (h.interval) clearInterval(h.interval); });
+    }
+
+    // ===== Descanso flutuante (sem bipe) =====
+    function iniciarDescanso(seg, pendente) {
       pararDescanso();
       restLeft = seg;
-      document.getElementById('restBanner').classList.remove('hidden');
-      const upd = () => {
-        document.getElementById('rtTime').textContent = `00:${String(restLeft).padStart(2, '0')}`;
-      };
-      upd();
+      document.getElementById('rtNext').textContent = pendente
+        ? `Próxima: S${pendente.serieIdx + 1} · ${pendente.ex.nome}`
+        : 'Próxima série';
+      document.getElementById('restPill').classList.remove('hidden');
+      atualizarDescanso();
       restInterval = setInterval(() => {
         restLeft--;
-        if (restLeft <= 0) {
-          bip();
-          pararDescanso();
-        } else {
-          upd();
-        }
+        if (restLeft <= 0) pararDescanso();
+        else atualizarDescanso();
       }, 1000);
+    }
+
+    function atualizarDescanso() {
+      document.getElementById('rtTime').textContent = formatarTempo(restLeft);
+    }
+
+    function adicionarDescanso(seg) {
+      if (!restInterval) return;
+      restLeft += seg;
+      atualizarDescanso();
     }
 
     function pararDescanso() {
       if (restInterval) clearInterval(restInterval);
       restInterval = null;
-      document.getElementById('restBanner').classList.add('hidden');
+      document.getElementById('restPill').classList.add('hidden');
     }
 
     function abrirModalAvaliacao(tipo) {
@@ -799,7 +1168,7 @@
         ? 'Descanso Articular — Rigidez hoje (1 a 10)?'
         : 'Quão difícil foi o treino hoje (1 a 10)?';
       document.getElementById('diffGrid').innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n => `
-        <button class="diff-btn ${n === notaSel ? 'sel' : ''}" onclick="selecionarNota(${n}, this)">${n}</button>
+        <button class="diff-btn ${n === notaSel ? 'sel' : ''}" data-nota="${n}" aria-label="Nota ${n}">${n}</button>
       `).join('');
       document.getElementById('modalAvaliacao').classList.remove('hidden');
     }
@@ -829,6 +1198,7 @@
       };
       queue.push(item);
       salvarStorage();
+      if (tipoRegistroAtual === 'TREINO') limparSessao();
       fecharModal();
       voltarHome();
       sincronizarTudo(false);
@@ -850,7 +1220,7 @@
             queue = queue.filter(it => !synced.has(it.id));
             cache = { fichas: data.fichas, historico: data.historico || [] };
             salvarStorage();
-            renderHome();
+            if (!document.getElementById('viewHome').classList.contains('hidden')) renderHome();
           }
         } else {
           const resp = await fetch(API_URL);
@@ -858,7 +1228,7 @@
           if (data && data.ok) {
             cache = { fichas: data.fichas, historico: data.historico || [] };
             salvarStorage();
-            renderHome();
+            if (!document.getElementById('viewHome').classList.contains('hidden')) renderHome();
           }
         }
       } catch (e) {
@@ -867,6 +1237,22 @@
         atualizarStatusRede();
       }
     }
+
+    // Delegação de eventos (sem onclick inline com dados da planilha)
+    document.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-abrir-ficha],[data-video],[data-som],[data-serie],[data-todas],[data-expandir],[data-recolher],[data-hold-toggle],[data-hold-reset],[data-nota]');
+      if (!t) return;
+      if (t.dataset.abrirFicha) abrirFicha(t.dataset.abrirFicha);
+      else if (t.dataset.video) ativarVideo(t.dataset.video);
+      else if (t.dataset.som) alternarSomVideo();
+      else if (t.dataset.serie) toggleSerie(t.dataset.serie, Number(t.dataset.idx), t.dataset.lado);
+      else if (t.dataset.todas) concluirTodasSeries(t.dataset.todas);
+      else if (t.dataset.expandir) { expandidos.add(t.dataset.expandir); renderListaExercicios(); }
+      else if (t.dataset.recolher) { expandidos.delete(t.dataset.recolher); renderListaExercicios(); }
+      else if (t.dataset.holdToggle) toggleHold(t.dataset.holdToggle);
+      else if (t.dataset.holdReset) resetHold(t.dataset.holdReset);
+      else if (t.dataset.nota) selecionarNota(Number(t.dataset.nota), t);
+    });
 
     // Boot Offline-First
     lerStorage();

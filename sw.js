@@ -1,8 +1,12 @@
-const CACHE_NAME = 'mobilidade-articular-v2';
+const CACHE_NAME = 'mobilidade-articular-v3';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './foto-reilly.jpg',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', event => {
