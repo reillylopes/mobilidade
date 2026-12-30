@@ -429,11 +429,23 @@
         <span class="weeks-guaranteed hidden" id="weeksGuaranteed">✓ semana garantida</span>
       </div>
 
+      <!-- Bloco atual -->
+      <div class="weeks-card" id="blocoCard" style="padding:12px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-weight:800;" id="blocoTitulo">Bloco 1 de 6</div>
+            <div style="font-size:0.78rem; color:var(--muted);" id="blocoSub">dia 1 de 45</div>
+          </div>
+          <button class="btn-secondary" id="adiarBtn" style="width:auto; padding:8px 12px;" onclick="adiarBloco()">Adiar troca +7 dias</button>
+        </div>
+        <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" id="blocoProg" style="width:2%"></div></div>
+      </div>
+
       <!-- Destaque: sugestão do dia ou feito hoje -->
       <div class="hero-card" id="heroCard">
         <div class="hero-label" id="heroLabel">Sugestão para hoje</div>
         <div class="hero-title" id="heroTitle">Ficha A — Quadril &amp; Tornozelo</div>
-        <div class="hero-sub" id="heroSub">4 exercícios • 3 séries cada (~12 min)</div>
+        <div class="hero-sub" id="heroSub">4 exercícios • 2 séries cada (~6 min)</div>
         <button class="btn-gold" id="heroBtn" style="width:100%;" onclick="abrirFicha(state.proximaFicha)">
           ▶ Iniciar Treino Sugerido
         </button>
@@ -501,7 +513,7 @@
 
   <!-- Descanso flutuante (visível de qualquer ponto da rolagem) -->
   <div class="rest-pill hidden" id="restPill" role="timer" aria-label="Descanso entre séries">
-    <div class="rt-time" id="rtTime">00:30</div>
+    <div class="rt-time" id="rtTime">00:20</div>
     <div class="rt-next">Descanso<strong id="rtNext">Próxima série</strong></div>
     <button class="rt-btn" onclick="adicionarDescanso(15)" aria-label="Adicionar 15 segundos de descanso">+15s</button>
     <button class="rt-btn" onclick="pararDescanso()" aria-label="Pular descanso">Pular</button>
@@ -531,15 +543,28 @@
     </div>
   </div>
 
+  <!-- PIN pessoal -->
+  <div class="modal-bg hidden" id="modalPin">
+    <div class="modal-card">
+      <div style="font-size:1.05rem; font-weight:800;">Digite seu PIN</div>
+      <div style="font-size:0.8rem; color:var(--muted); margin:4px 0 12px;">Uma vez só neste aparelho. Ele libera suas fichas e seu histórico.</div>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN"
+        style="width:100%; padding:14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:1.2rem; text-align:center; letter-spacing:0.3em;" />
+      <div id="pinErro" style="color:#F87171; font-size:0.8rem; min-height:18px; margin-top:6px;"></div>
+      <button class="btn-gold" style="width:100%;" onclick="salvarPin()">Entrar</button>
+    </div>
+  </div>
+
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycby46szG52f5U6QUGUilkQj8ptK1jJbamKHfATzlXV4kWZUshIUXur2CtEksd36tZuqg2w/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyhrz2hGtBUWnwowF2r7uQEOkBHbFKTe7T6y-129uFW7TSqHnnEw6JyBC_cnqOFxOpi/exec';
     const KEY_CACHE = 'mobilidade_pwa_cache_v2';
     const KEY_QUEUE = 'mobilidade_pwa_queue_v2';
     const KEY_SESSAO = 'mobilidade_pwa_sessao_v1';
-    const DESCANSO_PADRAO_SEG = 30;
+    const DESCANSO_PADRAO_SEG = 20;
+    const KEY_PIN = 'mobilidade_pwa_pin_v1';
     const MIN_DIAS_SEMANA_ATIVA = 3;
 
-    let cache = { fichas: null, historico: [] };
+    let cache = { fichas: null, historico: [], bloco: null };
     let queue = [];
     let state = null;
     let fichaAtual = 'A';
@@ -699,6 +724,14 @@
         `<span class="w-dot ${d.feito ? 'done' : ''} ${d.hoje ? 'today' : ''}" title="${d.sigla}">${d.feito ? '✓' : d.sigla}</span>`
       ).join('');
       document.getElementById('weeksGuaranteed').classList.toggle('hidden', !state.semanas.semanaAtualGarantida);
+      if (cache.bloco) {
+        const b = cache.bloco;
+        document.getElementById('blocoTitulo').textContent = `Bloco ${b.atual} de ${b.total}`;
+        const troca = b.proximaTroca ? b.proximaTroca.split('-').reverse().join('/') : '';
+        document.getElementById('blocoSub').textContent = `dia ${b.diaAtual} de ${b.duracaoDias} • troca em ${b.diasRestantes + 1} dias (${troca})`;
+        document.getElementById('blocoProg').style.width = Math.max(2, Math.round(b.diaAtual / b.duracaoDias * 100)) + '%';
+        document.getElementById('adiarBtn').style.display = b.diasRestantes <= 7 ? '' : 'none';
+      }
 
       // Hero: feito hoje ou sugestão
       const sug = state.proximaFicha;
@@ -721,7 +754,7 @@
         document.getElementById('heroLabel').textContent = 'Sugestão para hoje';
         document.getElementById('heroTitle').textContent = `Ficha ${sug} — ${fSug ? fSug.titulo : ''}`;
         document.getElementById('heroSub').textContent =
-          `${fSug ? fSug.itens.length : 4} exercícios • 3 séries cada (~${state.estimativaMin} min)`;
+          `${fSug ? fSug.itens.length : 4} exercícios • 2 séries cada (~6 min)`;
         heroBtn.textContent = '▶ Iniciar Treino Sugerido';
         heroBtn.className = 'btn-gold';
       }
@@ -734,7 +767,7 @@
             ${isSug ? `<span class="tile-badge">SUGESTÃO</span>` : ''}
             <div class="tile-letter">${l}</div>
             <div class="tile-name">${esc(f ? f.titulo : 'Ficha ' + l)}</div>
-            <div class="tile-meta">${f ? f.itens.length : 0} exercícios • 3 séries</div>
+            <div class="tile-meta">${f ? f.itens.length : 0} exercícios • 2 séries</div>
           </button>
         `;
       }).join('');
@@ -1221,32 +1254,54 @@
     aplicarTelaAcesa();
     }
 
+    function getPin() { try { return localStorage.getItem(KEY_PIN) || ''; } catch (e) { return ''; } }
+    function pedirPin(msg) {
+      document.getElementById('pinErro').textContent = msg || '';
+      document.getElementById('modalPin').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 50);
+    }
+    function salvarPin() {
+      const v = document.getElementById('pinInput').value.trim();
+      if (!v) { document.getElementById('pinErro').textContent = 'Digite o PIN.'; return; }
+      try { localStorage.setItem(KEY_PIN, v); } catch (e) {}
+      document.getElementById('modalPin').classList.add('hidden');
+      sincronizarTudo(true);
+    }
+    async function adiarBloco() {
+      try {
+        const resp = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ pin: getPin(), action: 'adiarBloco' }) });
+        const data = await resp.json();
+        if (data && data.ok) { cache.bloco = data.bloco; salvarStorage(); renderHome(); }
+      } catch (e) {}
+    }
+
     async function sincronizarTudo(manual) {
+      if (!getPin()) { pedirPin(''); return; }
       if (!navigator.onLine) { atualizarStatusRede(); return; }
       document.getElementById('statusText').textContent = 'Sincronizando...';
       try {
-        if (queue.length > 0) {
+        for (const item of [...queue]) {
           const resp = await fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ items: queue })
+            body: JSON.stringify({ pin: getPin(), action: 'salvarSessao', data: item.data, hora: item.hora,
+              ficha: item.ficha, duracaoSeg: item.duracaoSeg, exercicios: item.feitos,
+              dificuldade: item.dificuldade, tipo: item.tipo })
           });
           const data = await resp.json();
-          if (data && data.ok) {
-            const synced = new Set(data.syncedIds || []);
-            queue = queue.filter(it => !synced.has(it.id));
-            cache = { fichas: data.fichas, historico: data.historico || [] };
-            salvarStorage();
-            if (!document.getElementById('viewHome').classList.contains('hidden')) renderHome();
-          }
-        } else {
-          const resp = await fetch(API_URL);
-          const data = await resp.json();
-          if (data && data.ok) {
-            cache = { fichas: data.fichas, historico: data.historico || [] };
-            salvarStorage();
-            if (!document.getElementById('viewHome').classList.contains('hidden')) renderHome();
-          }
+          if (data && data.ok) queue = queue.filter(it => it.id !== item.id);
+          else if (data && data.erro === 'PIN_INVALIDO') { try { localStorage.removeItem(KEY_PIN); } catch (e) {} pedirPin('PIN incorreto. Tente de novo.'); return; }
+        }
+        const resp = await fetch(API_URL + '?pin=' + encodeURIComponent(getPin()));
+        const data = await resp.json();
+        if (data && data.ok) {
+          cache = { fichas: data.fichas, historico: data.historico || [], bloco: data.bloco || null };
+          salvarStorage();
+          if (!document.getElementById('viewHome').classList.contains('hidden')) renderHome();
+        } else if (data && data.erro === 'PIN_INVALIDO') {
+          try { localStorage.removeItem(KEY_PIN); } catch (e) {}
+          pedirPin('PIN incorreto. Tente de novo.');
         }
       } catch (e) {
         if (manual) document.getElementById('statusText').textContent = 'Erro ao sincronizar';
