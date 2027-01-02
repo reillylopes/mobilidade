@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0D1421" />
 
   <!-- Meta tags Apple PWA -->
@@ -32,6 +32,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { touch-action: manipulation; }
     body {
       margin: 0;
       padding: calc(16px + env(safe-area-inset-top)) 14px calc(132px + env(safe-area-inset-bottom));
@@ -390,6 +391,16 @@
     }
     .hist-badge { background: var(--gold-dim); color: var(--gold); font-weight: 800; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; }
     .hist-badge.rest { background: var(--blue-soft); color: var(--blue); }
+    .save-toast { position: fixed; left: 14px; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 90; max-width: 432px; margin: 0 auto; background: #123524; border: 1px solid rgba(74,222,128,0.55); color: #DCFCE7; border-radius: 12px; padding: 13px 14px; font-size: 0.88rem; font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+    .save-toast.erro { background: #3A1620; border-color: rgba(248,113,113,0.6); color: #FEE2E2; }
+    .save-toast button { margin-left: 10px; background: var(--gold); color: #0D1421; border: none; border-radius: 8px; padding: 7px 10px; font-weight: 800; cursor: pointer; }
+    .pending-banner { display:flex; justify-content:space-between; align-items:center; gap:10px; background: rgba(227,181,82,0.12); border:1px solid rgba(227,181,82,0.5); color:#FDE68A; border-radius:12px; padding:11px 12px; margin-bottom:12px; font-size:0.82rem; font-weight:700; }
+    .pending-banner button { background: var(--gold); color:#0D1421; border:none; border-radius:8px; padding:8px 10px; font-weight:800; cursor:pointer; flex-shrink:0; }
+    .modal-status { min-height: 20px; font-size: 0.82rem; font-weight: 700; margin-top: 8px; }
+    .modal-status.erro { color: #F87171; }
+    .modal-status.ok { color: #4ADE80; }
+    .retro-input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:1rem; margin:6px 0 10px; }
+    .retro-label { font-size:0.78rem; color:var(--muted); font-weight:700; }
   </style>
 </head>
 <body>
@@ -402,6 +413,10 @@
         <span id="pendingText" style="color:var(--gold); margin-left:6px;"></span>
       </div>
       <button class="sync-btn" onclick="sincronizarTudo(true)">↻ Sincronizar</button>
+    </div>
+    <div class="pending-banner hidden" id="pendingBanner">
+      <span id="pendingBannerTxt">Registro aguardando envio.</span>
+      <button onclick="tentarNovamente()">Tentar de novo</button>
     </div>
 
     <!-- ================= TELA INICIAL (HOME) ================= -->
@@ -507,6 +522,7 @@
       <div class="ficha-topbar" style="margin-bottom:10px;">
         <button class="back-btn" onclick="voltarHome()">← Início</button>
         <span style="font-weight:800; font-size:0.95rem;">Histórico de Sessões</span>
+        <button class="sync-btn" onclick="abrirRetroativo()">+ Lançar dia anterior</button>
       </div>
       <div id="listaHistorico"></div>
     </div>
@@ -539,10 +555,42 @@
       <div class="diff-grid" id="diffGrid"></div>
       <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:6px;">
         <button class="btn-outline" onclick="fecharModal()">Cancelar</button>
-        <button class="btn-gold" onclick="confirmarRegistro()">Salvar Registro</button>
+        <button class="btn-gold" id="btnSalvarRegistro" onclick="confirmarRegistro()">Salvar Registro</button>
       </div>
+      <div class="modal-status" id="registroStatus" role="status"></div>
     </div>
   </div>
+
+  <!-- Lançamento retroativo -->
+  <div class="modal-bg hidden" id="modalRetro">
+    <div class="modal-card">
+      <div style="font-size:1.05rem; font-weight:800;">Lançar dia anterior</div>
+      <div style="font-size:0.8rem; color:var(--muted); margin:2px 0 12px;">Para recuperar um dia que não foi registrado.</div>
+      <label class="retro-label" for="retroData">Data</label>
+      <input class="retro-input" id="retroData" type="date" />
+      <label class="retro-label" for="retroFicha">Ficha ou descanso</label>
+      <select class="retro-input" id="retroFicha">
+        <option value="A">Ficha A</option>
+        <option value="B">Ficha B</option>
+        <option value="C">Ficha C</option>
+        <option value="D">Ficha D</option>
+        <option value="DESCANSO">Descanso articular</option>
+      </select>
+      <label class="retro-label" for="retroNota">Dificuldade / rigidez (1–10)</label>
+      <select class="retro-input" id="retroNota">
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+        <option selected>5</option><option>6</option><option>7</option><option>8</option>
+        <option>9</option><option>10</option>
+      </select>
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:6px;">
+        <button class="btn-outline" onclick="fecharRetroativo()">Cancelar</button>
+        <button class="btn-gold" id="btnSalvarRetro" onclick="confirmarRetroativo()">Salvar lançamento</button>
+      </div>
+      <div class="modal-status" id="retroStatus" role="status"></div>
+    </div>
+  </div>
+
+  <div class="save-toast hidden" id="saveToast" role="status"></div>
 
   <!-- PIN pessoal -->
   <div class="modal-bg hidden" id="modalPin">
@@ -581,6 +629,8 @@
     let holdTimers = {}; // { exId: { left, total, interval } }
     let notaSel = 5;
     let tipoRegistroAtual = 'TREINO';
+    let sincronizando = null; // trava: uma sincronização por vez
+    let toastTimer = null;
 
     // Service Worker
     if ('serviceWorker' in navigator) {
@@ -602,6 +652,12 @@
       document.getElementById('statusText').textContent = online ? 'Online' : 'Offline';
       const p = queue.length;
       document.getElementById('pendingText').textContent = p > 0 ? `• ${p} pendente${p > 1 ? 's' : ''}` : '';
+      const banner = document.getElementById('pendingBanner');
+      if (banner) {
+        banner.classList.toggle('hidden', p === 0);
+        if (p > 0) document.getElementById('pendingBannerTxt').textContent =
+          `${p} registro${p > 1 ? 's' : ''} aguardando envio — ainda NÃO ${p > 1 ? 'estão salvos' : 'está salvo'} no servidor.`;
+      }
     }
 
     function lerStorage() {
@@ -862,7 +918,8 @@
       document.getElementById('viewHistorico').classList.remove('hidden');
 
       const wrap = document.getElementById('listaHistorico');
-      const rec = state.historico.slice(-25).reverse();
+      if (cache.fichas) state = calcularEstado(cache.fichas, cache.historico, queue);
+      const rec = (state ? state.historico : []).slice(-25).reverse();
       if (!rec.length) {
         wrap.innerHTML = '<div style="text-align:center; padding:30px; color:var(--muted);">Nenhum registro ainda.</div>';
         return;
@@ -1220,6 +1277,10 @@
       document.getElementById('diffGrid').innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n => `
         <button class="diff-btn ${n === notaSel ? 'sel' : ''}" data-nota="${n}" aria-label="Nota ${n}">${n}</button>
       `).join('');
+      const st = document.getElementById('registroStatus');
+      if (st) { st.textContent = ''; st.className = 'modal-status'; }
+      const btn = document.getElementById('btnSalvarRegistro');
+      if (btn) { btn.disabled = false; btn.textContent = 'Salvar Registro'; btn.onclick = confirmarRegistro; }
       document.getElementById('modalAvaliacao').classList.remove('hidden');
     }
 
@@ -1233,7 +1294,40 @@
       btn.classList.add('sel');
     }
 
-    function confirmarRegistro() {
+    function mostrarToast(msg, erro) {
+      const t = document.getElementById('saveToast');
+      t.textContent = msg;
+      t.classList.toggle('erro', !!erro);
+      t.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), erro ? 8000 : 4000);
+    }
+
+    function tentarNovamente() { sincronizarTudo(true); }
+
+    // Enfileira, persiste na hora e só declara sucesso após ok:true do servidor.
+    async function registrarItem(item, statusEl, btnEl) {
+      if (!queue.some(it => it.id === item.id)) queue.push(item);
+      salvarStorage();
+      if (statusEl) { statusEl.className = 'modal-status'; statusEl.textContent = 'Salvando no servidor...'; }
+      if (btnEl) btnEl.disabled = true;
+      const r = await sincronizarTudo(false);
+      if (btnEl) btnEl.disabled = false;
+      const confirmado = !queue.some(it => it.id === item.id);
+      if (confirmado) {
+        if (statusEl) { statusEl.className = 'modal-status ok'; statusEl.textContent = '✓ Salvo no servidor.'; }
+        mostrarToast('✓ Registro salvo no servidor.', false);
+        return true;
+      }
+      const msg = r && r.motivo === 'PIN'
+        ? 'Não salvou: PIN incorreto. O registro ficou guardado neste aparelho.'
+        : 'Não salvou no servidor. O registro ficou guardado neste aparelho — toque em "Tentar de novo" quando tiver conexão.';
+      if (statusEl) { statusEl.className = 'modal-status erro'; statusEl.textContent = msg; }
+      mostrarToast('⚠ ' + msg, true);
+      return false;
+    }
+
+    async function confirmarRegistro() {
       const agora = new Date();
       const duracaoSeg = tipoRegistroAtual === 'DESCANSO' ? 0 : Math.max(1, Math.round((Date.now() - inicioSessao) / 1000));
       const item = {
@@ -1246,13 +1340,72 @@
         dificuldade: notaSel,
         tipo: tipoRegistroAtual
       };
-      queue.push(item);
-      salvarStorage();
-      if (tipoRegistroAtual === 'TREINO') limparSessao();
-      fecharModal();
-      voltarHome();
-      sincronizarTudo(false);
-    aplicarTelaAcesa();
+      const ok = await registrarItem(item,
+        document.getElementById('registroStatus'),
+        document.getElementById('btnSalvarRegistro'));
+      if (ok) {
+        if (tipoRegistroAtual === 'TREINO') limparSessao();
+        fecharModal();
+        voltarHome();
+        aplicarTelaAcesa();
+      }
+      // Se falhou, o modal fica aberto com o erro e o botão vira nova tentativa do MESMO item:
+      else {
+        const btn = document.getElementById('btnSalvarRegistro');
+        btn.textContent = 'Tentar de novo';
+        btn.onclick = async () => {
+          const ok2 = await registrarItem(item,
+            document.getElementById('registroStatus'), btn);
+          if (ok2) {
+            if (tipoRegistroAtual === 'TREINO') limparSessao();
+            fecharModal(); voltarHome(); aplicarTelaAcesa();
+          }
+        };
+      }
+    }
+
+    function abrirRetroativo() {
+      const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+      const inp = document.getElementById('retroData');
+      inp.max = formatarDataLocal(new Date());
+      if (!inp.value) inp.value = formatarDataLocal(ontem);
+      document.getElementById('retroStatus').textContent = '';
+      document.getElementById('modalRetro').classList.remove('hidden');
+    }
+    function fecharRetroativo() { document.getElementById('modalRetro').classList.add('hidden'); }
+
+    async function confirmarRetroativo() {
+      const data = document.getElementById('retroData').value;
+      const ficha = document.getElementById('retroFicha').value;
+      const nota = Number(document.getElementById('retroNota').value) || 5;
+      const statusEl = document.getElementById('retroStatus');
+      if (!data || data > formatarDataLocal(new Date())) {
+        statusEl.className = 'modal-status erro';
+        statusEl.textContent = 'Escolha uma data de hoje para trás.';
+        return;
+      }
+      const descanso = ficha === 'DESCANSO';
+      let feitos = 'Descanso articular';
+      if (!descanso) {
+        const f = cache.fichas && cache.fichas[ficha];
+        feitos = f && f.itens ? f.itens.map(i => i.id).join(', ') : '';
+      }
+      const item = {
+        id: 'MOB_' + Date.now(),
+        data, hora: '12:00', ficha,
+        duracaoSeg: 0, feitos,
+        dificuldade: nota,
+        tipo: descanso ? 'DESCANSO' : 'TREINO'
+      };
+      const btn = document.getElementById('btnSalvarRetro');
+      const ok = await registrarItem(item, statusEl, btn);
+      if (ok) { fecharRetroativo(); abrirHistorico(); }
+      else {
+        btn.textContent = 'Tentar de novo';
+        btn.onclick = async () => {
+          if (await registrarItem(item, statusEl, btn)) { fecharRetroativo(); abrirHistorico(); }
+        };
+      }
     }
 
     function getPin() { try { return localStorage.getItem(KEY_PIN) || ''; } catch (e) { return ''; } }
@@ -1277,22 +1430,39 @@
       } catch (e) {}
     }
 
-    async function sincronizarTudo(manual) {
-      if (!getPin()) { pedirPin(''); return; }
-      if (!navigator.onLine) { atualizarStatusRede(); return; }
+    // Uma sincronização por vez: chamadas concorrentes aguardam a mesma.
+    function sincronizarTudo(manual) {
+      if (sincronizando) return sincronizando;
+      sincronizando = (async () => {
+        try { return await sincronizarInterno(manual); }
+        finally { sincronizando = null; atualizarStatusRede(); }
+      })();
+      return sincronizando;
+    }
+
+    async function sincronizarInterno(manual) {
+      if (!getPin()) { pedirPin(''); return { ok: false, motivo: 'PIN' }; }
+      if (!navigator.onLine) { atualizarStatusRede(); return { ok: false, motivo: 'OFFLINE' }; }
       document.getElementById('statusText').textContent = 'Sincronizando...';
+      let enviouTudo = true;
       try {
         for (const item of [...queue]) {
           const resp = await fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ pin: getPin(), action: 'salvarSessao', data: item.data, hora: item.hora,
+            body: JSON.stringify({ pin: getPin(), action: 'salvarSessao', id: item.id, data: item.data, hora: item.hora,
               ficha: item.ficha, duracaoSeg: item.duracaoSeg, exercicios: item.feitos,
               dificuldade: item.dificuldade, tipo: item.tipo })
           });
           const data = await resp.json();
-          if (data && data.ok) queue = queue.filter(it => it.id !== item.id);
-          else if (data && data.erro === 'PIN_INVALIDO') { try { localStorage.removeItem(KEY_PIN); } catch (e) {} pedirPin('PIN incorreto. Tente de novo.'); return; }
+          if (data && data.ok) {
+            queue = queue.filter(it => it.id !== item.id);
+            salvarStorage(); // persiste a fila JÁ, sem esperar o GET
+          } else if (data && data.erro === 'PIN_INVALIDO') {
+            try { localStorage.removeItem(KEY_PIN); } catch (e) {}
+            pedirPin('PIN incorreto. Tente de novo.');
+            return { ok: false, motivo: 'PIN' };
+          } else { enviouTudo = false; }
         }
         const resp = await fetch(API_URL + '?pin=' + encodeURIComponent(getPin()));
         const data = await resp.json();
@@ -1300,15 +1470,17 @@
           cache = { fichas: data.fichas, historico: data.historico || [], bloco: data.bloco || null };
           salvarStorage();
           if (!document.getElementById('viewHome').classList.contains('hidden')) renderHome();
+          if (!document.getElementById('viewHistorico').classList.contains('hidden')) { renderHome(); abrirHistorico(); }
         } else if (data && data.erro === 'PIN_INVALIDO') {
           try { localStorage.removeItem(KEY_PIN); } catch (e) {}
           pedirPin('PIN incorreto. Tente de novo.');
+          return { ok: false, motivo: 'PIN' };
         }
       } catch (e) {
+        enviouTudo = false;
         if (manual) document.getElementById('statusText').textContent = 'Erro ao sincronizar';
-      } finally {
-        atualizarStatusRede();
       }
+      return { ok: enviouTudo && queue.length === 0, motivo: enviouTudo ? null : 'REDE' };
     }
 
     // Delegação de eventos (sem onclick inline com dados da planilha)
